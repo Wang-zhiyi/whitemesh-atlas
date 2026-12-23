@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f8fb">
+<link rel="icon" href="./atlas.svg" type="image/svg+xml"><title>Mesh Atlas · 三维白模压缩实验</title>
+<link rel="stylesheet" href="./atlas.css"><link rel="stylesheet" href="./study.css"><script src="./renderer.js" defer></script><script src="./study.js" defer></script><script src="./atlas.js" defer></script></head>
+<body id="top">
+<header><div class="wrap bar"><a class="brand" href="#top"><svg width="35" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 1 34 10 34 26 18 35 2 26 2 10Z" fill="#235be4"/><path d="M2 10 18 18 34 10 18 1ZM2 10 10 22 18 18 26 22 34 10M2 26 10 22 18 35 26 22 34 26M18 1V35" stroke="white" stroke-width="1.3"/></svg>Mesh Atlas</a><nav><a href="#bench">模型对比</a><a href="#rate">压缩比</a><a href="#ablation">量化实验</a><a href="#water">水密性</a><a href="#results">六项验证</a><a href="#plan">下一步</a></nav><button id="share"><svg viewBox="0 0 24 24"><path d="M10 14l4-4m-6 1-2 2a4 4 0 1 0 5 6l3-3m-4-8 3-3a4 4 0 1 1 5 6l-2 2"/></svg><span>复制链接</span></button></div></header>
+<main class="wrap">
+<section id="bench">
+<div class="intro"><div><h1>三维白模压缩对比</h1><p>旋转任一模型，观察四栏的轮廓、表面细节与开边。</p></div><div class="pills" id="models" aria-label="选择模型"></div></div>
+<div class="toolbar"><div class="experiments"><div id="groups"></div><select id="more" aria-label="更多犰狳实验"></select></div><div class="tools">
+<button id="hand" hidden aria-pressed="false">指爪原面</button><select id="shade" aria-label="表面显示方式"><option>平滑着色</option><option>平面着色</option><option>法线方向</option><option>三角线框</option></select>
+<select id="view" aria-label="选择视角"><option>正面</option><option>背面</option><option>侧面</option><option>俯视</option></select>
+<button id="spin" aria-pressed="false"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5"/><path d="M12 3v18"/></svg><span>自动旋转</span></button>
+<button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">+</button><button id="reset"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.3 7M4 5v6h6"/></svg>复位</button></div></div>
+<div id="deck"></div>
+<div class="foot"><span>拖动同步旋转 · 滚轮缩放 · 按住 Shift 拖动平移 · 双击复位</span><span id="caption">旋转预览经过简化，测量使用完整网格。</span></div>
+<aside><strong id="key"></strong><div><h3 id="finding"></h3><p id="detail"></p></div></aside>
+</section>
+<section id="rate" class="study">
+<div class="eyebrow">犰狳　/　四图 32 步　/　M013</div>
+<h2>四张条件图占了多少空间？</h2>
+<p>压缩比始终用原始 PLY 的 6,919,168 B 除以发送字节数。这里比较同一件犰狳，包含占据、形状、残差、连接信息和封装，双方共享模型权重。</p>
+<div class="budget">
+<div class="numbers"><div><span>完整发送</span><strong>4.12×</strong><small>实包 1,679,525 B</small></div><div><span>接收端已有四张图</span><strong>17.80×</strong><small>扣除图像段后 388,681 B</small></div>
+<p>第二个数字是条件估算。还原同一结果需要相同的四张 PNG。删掉图片直接解码，无法保证得到这件模型。</p></div>
+<div class="account"><h3>完整码流构成</h3><div class="meter" aria-hidden="true"></div><div id="cost"></div><small>条件图包括四张 1024² PNG 与 20 B 封装。各项占比单独四舍五入。</small></div></div>
+<div class="scroll"><table><thead><tr><th>传输方案</th><th>含图实包</th><th>实测压缩比</th><th>扣除图像段</th><th>估算压缩比</th><th>原件 RMS</th><th>边界边</th></tr></thead><tbody id="rates"></tbody></table></div>
+<p class="hint">真正的无图基础包为 25,622 B，原件 RMS 0.019914%。扣除图片的四图基础包仍含 4 B 长度字段。犰狳尚未实测同配置的无图最终纠错包。</p>
+<details><summary>查看四张图的大小，以及另外两件模型的无图实测</summary>
+<p id="viewsizes"></p><p>亚洲龙纠错后，四图 1,210,087 B，无图 255,413 B。两者对原件 RMS 分别为 0.005628% 和 0.005627%。浮雕三叶结纠错后，四图 2,106,007 B，无图 443,828 B，RMS 分别为 0.003008% 和 0.003009%。这两组都实际运行过无图解码，尚无稳定的四图精度优势。</p>
+<div class="jump"><button data-open="2,1">旋转查看亚洲龙</button><button data-open="3,2">旋转查看三叶结</button></div></details>
+</section>
+<section id="ablation" class="study"><div class="eyebrow">同视角原面渲染　/　M009 与 M013</div>
+<h2>去掉噪声码本，细节能回来多少？</h2>
+<p>普通 DDCM 从有限候选中选噪声方向。连续版直接使用目标残差方向。选择实验后，三张图会同步放大同一位置。每行使用同一视角，图片来自完整网格。</p>
+<div class="switches" id="pairs"></div>
+<div class="switches" id="zooms"></div>
+<div id="renders"></div>
+<div class="note"><p id="readout"></p><button id="rotateGroup">在三维展示台查看</button></div>
+<div class="scroll"><table><thead><tr><th>犰狳 · 无图</th><th>实际码流</th><th>原件 RMS</th><th>VAE RMS</th><th>原件 P99</th><th>边界边</th></tr></thead>
+<tbody><tr><td>16 步 · 无目标引导</td><td>2,723 B</td><td>0.151288%</td><td>0.151580%</td><td>0.443258%</td><td>66,744</td></tr>
+<tr><td>16 步 · 随机噪声</td><td>2,723 B</td><td>0.152701%</td><td>0.152431%</td><td>0.480475%</td><td>67,488</td></tr>
+<tr><td>16 步 · 码本</td><td>5,949 B</td><td>0.048933%</td><td>0.049114%</td><td>0.141637%</td><td>45,309</td></tr>
+<tr><td>16 步 · 连续</td><td>14,702,243 B</td><td>0.037919%</td><td>0.037576%</td><td>0.196185%</td><td>74,101</td></tr>
+<tr><td>32 步 · 码本</td><td>10,257 B</td><td>0.034358%</td><td>0.034392%</td><td>0.097496%</td><td>45,774</td></tr>
+<tr><td>32 步 · 连续</td><td>34,301,603 B</td><td>0.018681%</td><td>0.018560%</td><td>0.062578%</td><td>41,600</td></tr></tbody></table></div>
+<p>16 步和 32 步连续版的原件 RMS 分别下降 22.51% 和 45.63%。16 步的 P99 却升高 38.5%，局部大误差仍值得看。连续方向改变了轨迹和信息量，无法把全部改善归因于去量化。无图实验保存了 FP32 方向，四图连续实验在引导时读取目标，只用于诊断。</p>
+</section>
+<section id="water" class="study"><div class="eyebrow">分层解码　/　M011 与 M013</div><h2>哪些标记要保留，才能减少破洞？</h2>
+<p>原型已经用八叉树无损保存 64³ 潜变量的占据坐标。解码器还要预测更细的表面格子，再判断曲面穿过哪些格边。保留前者可以找回缺失的区域，后者决定哪些顶点能连成面。</p>
+<div class="steps"><div><b>Mesh → FDG</b>标记曲面经过的细格、交点与局部顶点。</div><div><b>FDG → 潜变量</b>编码形状，保留粗格占据。常规 VAE 往返跳过 DDCM。</div><div><b>潜变量 → FDG</b>逐层展开到 1024³，校正活跃格和穿越标记。</div><div><b>FDG → Mesh</b>在连面前约束位置，按穿越方向统一面朝向。</div></div>
+<div class="sides"><div><h3>只修改输入转换</h3><p>固定犰狳，分别直接连面和经过 VAE。下表为边界边数量。</p>
+<table><thead><tr><th>输入规则</th><th>直接连面</th><th>经过 VAE</th></tr></thead><tbody>
+<tr><td>原始相交判断</td><td>4,141</td><td>35,947</td></tr><tr><td>奇偶判断</td><td>0</td><td>36,126</td></tr><tr><td>再处理局部歧义</td><td>0</td><td>36,131</td></tr></tbody></table>
+<p>输入调整后，直接连面仍有 27 个零面积三角形和方向冲突。VAE 往返后又有大量开边。编码器与解码器各自损失了多少信息，尚未分离。</p></div>
+<div><h3>只改变解码时给出的参考信息</h3><p>每列固定各自潜变量。下表为另一轮实验的边界边数量。</p>
+<table><thead><tr><th>校正范围</th><th>VAE</th><th>四图 32 步</th></tr></thead><tbody>
+<tr><td>无约束</td><td>36,233</td><td>45,655</td></tr><tr><td>至 128³</td><td>36,233</td><td>—</td></tr><tr><td>至 256³</td><td>36,206</td><td>—</td></tr><tr><td>至 512³</td><td>34,528</td><td>74,498</td></tr><tr><td>至 1024³</td><td>5,143</td><td>6,895</td></tr><tr><td>再校正穿越与朝向</td><td>—</td><td>0</td></tr></tbody></table>
+<div class="jump"><button data-open="0,5">旋转对比分层纠错</button><button data-open="0,6">查看 VAE 展开</button></div></div></div>
+<div class="answer"><h3>把标记无损保留就够了吗？</h3><p>在这只犰狳上，完整校正活跃格和穿越标记后，边界边和非流形边都归零。仅传活跃格仍有 6,895 条边界边。零开边也不能保证没有自交、粘连或额外通道。亚洲龙还需要单独处理龙头的相邻薄层。</p>
+<p>早期无图实验把全部活跃格和三向标记无损发送，包从 25,622 B 增至 1,851,743 B。后续实验只发送原件与解码预测不同的位。编码端必须持有原件，解码端需要复现相同预测。尚未验证跨硬件一致性。</p></div>
+<details open><summary>相对原型具体改了什么？</summary>
+<p>以原型 318f772d 为基准，保留原始权重。四视角在每一步分别预测速度再等权平均。将参考值与预测值逐位异或，无损保存四级活跃格和三向穿越标记的差异。另用逐通道 8 位残差校正潜变量，连面前把格内坐标约束到 0.10–0.90。全程保留原始网格输出，不做事后补洞。</p>
+<p>只传潜变量残差，原件 RMS 降到 0.003271%，仍有 36,729 条边界边。只传连接差异，边界边降至 0，原件 RMS 为 0.012629%。两者合用可到 0.002911%，但发现额外接触。10% 限位版误差为 0.003417%，换尺度后 3 对疑点经精确复核均无额外交叠，仍无法证明全模完全无自交。</p>
+<div class="jump"><button data-open="0,7">对比残差和连接</button><button data-open="0,8">对比格内限位</button></div></details>
+</section>
+<section id="results"><h2>六项验证</h2><p>按实验顺序梳理。每项都已有实测，适用范围随输入条件变化。</p>
+<div class="list">
+<article><h3>破洞出现在哪一步？</h3><b>解码仍会开边</b><p>犰狳输入格修正后，直接连面的边界边从 4,141 条降到 0。经过 VAE 后，边界边却从 35,947 条变为 36,131 条。后续解码用随包传输的活跃格、穿越标记等信息纠正连接。</p></article>
+<article><h3>单图能还原多少细节？</h3><b>原件 RMS 1.59114%</b><p>单图生成犰狳的占据和形状，不提供目标占据。留出视角轮廓交并比为 81.669%，仍有 71,762 条边界边。整体形状可辨，精细复原仍有限。</p></article>
+<article><h3>增加视角有用吗？</h3><b>生成误差降低 51.8%</b><p>相同随机种子下，四视角预测取平均，原件 RMS 降至 0.76758%，留出视角交并比升至 90.116%。压缩时已有目标信息，四图的额外收益很小。</p></article>
+<article><h3>1536³ 能独立解码吗？</h3><b>给定占据时可解码</b><p>犰狳无图 32 步，29,622 B 还原 11,234,748 面，原件 RMS 约 0.01652%，仍有 94,214 条边界边。沿用 1024 流模型，原生图像到 1536³ 的完整级联待测。</p></article>
+<article><h3>换一件水密扫描能复现吗？</h3><b>亚洲龙恢复闭合</b><p>纠正龙头薄层连接后，四图与无图独立解码都得到单壳，边界边和非流形边均为零。四图版对比上一版主壳，百万点整模 RMS 从 0.005757% 降至 0.005626%，相对降低 2.28%。</p></article>
+<article><h3>结果能直观复核吗？</h3><b>四栏同步旋转</b><p>切换模型、放大局部或查看线框，对照包长和两种误差。预览会丢失细小特征，视觉质量仍需观看者判断。拓扑指标与视觉判断应分别记录。</p></article>
+</div></section>
+<section id="plan" class="study"><div class="eyebrow">研究计划　/　待验证</div><h2>下一步先验证精度，再减少传输量</h2>
+<div class="list">
+<article><h3>先看无图版是否足够好</h3><b>固定纠错配置</b><p>在犰狳上独立编码和解码无图、单图、四图三组，保持种子、采样步数、连接规则和限位不变。盲看爪尖与掌心，核对 RMS、P99、开边和接触。若四图收益稳定，再测试缩小条件图或降低图片质量。</p></article>
+<article><h3>拆分几何和连接误差</h3><b>固定一项再改另一项</b><p>分别固定参考活跃格、穿越标记与顶点位置，观察哪些细节仍然缺失。比较完整无损标记、预测差分与只发送薄层附近纠错的方案。记录每层字节与漏预测数量。</p></article>
+<article><h3>缩小连续引导的传输成本</h3><b>约束实际包长</b><p>在同一步数下测试自适应码本和残差位宽，比较相同实际字节下的表面误差、最差局部和可见破洞。所有图像和辅助信息计入总包。</p></article>
+<article><h3>增加独立扫描与盲评</h3><b>先冻结参数</b><p>选择未调参的复杂水密扫描，单独验证原生 1536³ 流程与独立解码。按同一字节上限重新搜索传统基线，并增加独立 SOTA 对照。记录视觉偏好与失败样本。</p></article>
+</div></section>
+<section id="methods"><h2>怎样读这些数字</h2>
+<details open><summary>原件误差与 VAE 误差</summary><p>白模只包含几何形状。VAE 往返将原件编码成潜变量再解码，即使跳过 DDCM 也会改变表面。原件 RMS 衡量端到端偏差，VAE RMS 直接测量输出与 VAE 往返网格之间的距离。两列不能相减来分摊误差。</p><p>按表面积双向采样，计算点到对面网格最近三角形的均方根距离，按原件包围盒对角线归一化，越低越好。未测或不适用的项目显示为「—」。边界边只有一个邻面，非流形边有三个及以上邻面。两项为零仍需检查方向、接触和拓扑。</p></details>
+<details><summary>传统基线、采样步数与压缩比</summary><p>传统组以 VAE 输出为输入，在各档预算内按初筛误差选取 QEM 减面与 Draco 编码结果。尚未验证独立 SOTA。16、32、64 步指逐步生成形状潜变量的迭代次数。增加步数会改变包长。去掉噪声码本、直接传浮点引导方向的对照中，16 步犰狳的包超过原文件大小，平均误差下降但尾部误差上升。</p><p>压缩比为输入字节除以实包字节，不含共享权重。犰狳、Lucy 和三叶结使用原始 PLY 文件大小，亚洲龙按主壳二进制几何载荷估计，每个顶点 12 B，每个三角面 13 B，不含文件头。四图和纠错数据已计入对应实包。不同模型的压缩比不能直接排名。</p></details>
+<details><summary>样本来源和研究边界</summary><p>犰狳与 Lucy 来自 Stanford University Computer Graphics Laboratory，亚洲龙由 XYZ RGB Inc. 提供，均收录于 <a href="https://graphics.stanford.edu/data/3Dscanrep/">Stanford 3D Scanning Repository</a>。仅作非商业研究展示。Lucy 原件含开边，亚洲龙取最大闭合主壳。浮雕三叶结为本项目在冻结参数后构造的程序样本。候选 Happy Buddha 有 242 个零面积面，未进入压缩测试。</p><p>本页汇总 WhiteMesh3D 的 M007–M017 实测。第三件独立真实扫描盲测、原生 1536³ 全级联与人工盲评仍待完成。</p></details>
+</section>
+<footer>Mesh Atlas · WhiteMesh3D · 2026.12.24 <a href="#top">返回顶部</a></footer>
+</main>
+</body></html>
