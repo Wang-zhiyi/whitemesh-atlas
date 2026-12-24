@@ -1,7 +1,7 @@
 .v-controls,.v-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:24px}
 .v-controls a{font-weight:600;font-size:15px}
 .v-tools{color:#536880;font-size:14px;margin-top:12px}
-#vGallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+#vGallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
 #vGallery a{display:block;border-radius:14px;overflow:hidden;background:white;border:1px solid var(--line);color:#162a47}
 #vGallery a:hover{border-color:var(--blue)}
 #vGallery b{display:block;padding:10px 14px;font-size:16px}
@@ -17,6 +17,18 @@
 .v-small{font-size:14px;margin-top:12px}
 #vae details{margin-top:6px}
 #vae .switches{flex-wrap:wrap}
+#cross26{width:100%;min-width:600px}#cross26 td,#cross26 th{padding:12px 16px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}#cross26 :first-child:is(th,td){text-align:left}#cross26 tbody tr:first-child{font-weight:700;color:#1f4daf}#cross26 tbody tr:last-child{background:#edf9f6;color:#046b60}
+#cuts26{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 22px}
+#cuts26 div,.v-proof{background:white;border:1px solid var(--line);border-radius:13px;padding:14px}
+#cuts26 svg{width:100%;display:block;margin-top:6px}
+#cuts26 b{font-size:14px}
+.v-proof{border-left:4px solid #287b72;margin:15px 0 22px;padding:15px 20px}
+#vae .v-proof p{font-size:15px;margin:5px 0 0;line-height:1.75}
+#vaeMode{margin:18px 0}
+#sections26{margin-top:28px}
+#vae #vGallery b{font-size:clamp(13px,1.15vw,16px);line-height:1.4}
+#vae #vTable td:first-child{white-space:normal;min-width:146px;max-width:218px}
+@media(max-width:950px){#cuts26{grid-template-columns:1fr 1fr}#vGallery{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:760px){#vGallery{grid-template-columns:1fr 1fr;gap:7px}#vGallery b{font-size:14px;padding:8px}#vTable :is(td,th){padding:10px;font-size:14px}#vTable{min-width:695px}.v-controls{margin-top:15px}.v-read{font-size:15px}#groups{gap:10px;flex-wrap:wrap}.experiments{gap:8px}#more{max-width:110px}}
 @media(max-width:1000px){nav{gap:11px}nav a{font-size:13px}}
 @media(max-width:820px){nav{display:none}}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f8fb">
 <link rel="icon" href="./atlas.svg" type="image/svg+xml"><title>Mesh Atlas · 三维白模压缩实验</title>
-<link rel="stylesheet" href="./atlas.css"><link rel="stylesheet" href="./study.css"><script src="./renderer.js" defer></script><script src="./study.js" defer></script><link rel="stylesheet" href="./vae.css"><script src="./vae-data.js" defer></script><script src="./vae.js" defer></script><script src="./atlas.js?v=25" defer></script></head>
+<link rel="stylesheet" href="./atlas.css"><link rel="stylesheet" href="./study.css"><script src="./renderer.js" defer></script><script src="./study.js" defer></script><link rel="stylesheet" href="./vae.css?v=26"><script src="./vae-data.js" defer></script><script src="./m026-data.js" defer></script><script src="./vae.js?v=26" defer></script><script src="./atlas.js?v=26" defer></script></head>
 <body id="top">
 <header><div class="wrap bar"><a class="brand" href="#top"><svg width="35" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 1 34 10 34 26 18 35 2 26 2 10Z" fill="#235be4"/><path d="M2 10 18 18 34 10 18 1ZM2 10 10 22 18 18 26 22 34 10M2 26 10 22 18 35 26 22 34 26M18 1V35" stroke="white" stroke-width="1.3"/></svg>Mesh Atlas</a><nav><a href="#bench">模型对比</a><a href="#vae">VAE 横评</a><a href="#rate">压缩比</a><a href="#ablation">量化实验</a><a href="#water">水密性</a><a href="#results">六项验证</a><a href="#plan">下一步</a></nav><button id="share"><svg viewBox="0 0 24 24"><path d="M10 14l4-4m-6 1-2 2a4 4 0 1 0 5 6l3-3m-4-8 3-3a4 4 0 1 1 5 6l-2 2"/></svg><span>复制链接</span></button></div></header>
 <main class="wrap">
@@ -17,20 +17,30 @@
 <aside><strong id="key"></strong><div><h3 id="finding"></h3><p id="detail"></p></div></aside>
 </section>
 <section id="vae" class="study">
-<div class="eyebrow">独立编解码　/　M025　/　3 件白模</div>
+<div class="eyebrow">独立编解码　/　M025 + M026　/　3 件白模　/　4 种形状重建流程</div>
 <h2>表面闭合后，细节还在吗？</h2>
 <p id="vaeSummary"></p>
+<div class="v-scroll"><table id="cross26"><thead><tr><th>整模 RMS ↓</th><th>犰狳</th><th>亚洲龙</th><th>浮雕三叶结</th></tr></thead><tbody><tr><td>TRELLIS.2 / Pixal3D¹ · 1024³</td><td>0.003257%</td><td>0.006600%</td><td>0.002791%</td></tr><tr><td>混元 3D 2.1 · 512³</td><td>0.278897%</td><td>0.143418%</td><td>0.061770%</td></tr><tr><td>TripoSG · 512³</td><td>0.064837%</td><td>0.082053%</td><td>0.114846%</td></tr><tr><td>Direct3D-S2 · 默认 512³</td><td>0.577917%</td><td>0.571047%</td><td>0.531570%</td></tr><tr><td>S2 · 推断内外 + 阈值 0</td><td>0.017479%</td><td>0.032526%</td><td>0.039595%</td></tr></tbody></table></div>
+<p class="v-small">TRELLIS.2 的边界边依次为 36,233、40,134、56,902 条。其余各行均为 0 条。最后一行是本项目的提面变体，使用与上一行相同的神经网络输出。亚洲龙和三叶结的拓扑仍与原件不同。</p>
+<div class="v-proof"><b>¹ Pixal3D 与 TRELLIS.2 共用形状解码器</b><p>两套发布包中的形状解码权重、配置、归一化参数及两份核心解码代码均一致。将同一批潜变量交给 Pixal3D 官方形状解码代码，三件网格的顶点和面索引都与 TRELLIS.2 逐字节一致。Pixal3D 未单独发布形状编码权重，本次只复验了解码，不代表两者从图片生成的效果相同。</p></div>
+<div class="switches" id="vaeMode"></div>
 <div class="v-controls"><div id="specimens" class="switches"></div><a id="vOrbit" href="#bench">回到四栏旋转对照 ↑</a></div>
 <div class="v-tools"><div id="vCrop" class="switches"></div><span>完整网格同角度渲染 · 点击图片看原图</span></div>
 <div id="vGallery"></div>
 <div class="v-read" id="vRead"></div>
 <div class="v-scroll"><table id="vTable"><thead><tr><th>模型与提面分辨率</th><th>原件 RMS ↓</th><th>双向 P99 ↓</th><th>边界边</th><th>非流形边</th><th>连通壳</th><th>零面积面</th><th>总面数</th></tr></thead><tbody id="vRows"></tbody></table></div>
 <p class="v-small">RMS 与 P99 均按原件包围盒对角线归一化。横线表示未适用或未单独统计。原件为单壳。零边界边只说明按索引统计时没有开边，多壳、零面积面及自交仍需另查。</p>
+<div id="sections26"><h3>切开模型，检查内部有没有多余的壳</h3>
+<p>同一深度的剖面线来自完整网格。对比后两幅，观察推断内外后哪些内层轮廓消失。细线代表表面与切平面的交线。</p>
+<div id="cuts26"></div></div>
+<details open><summary>Direct3D-S2 的两个提面参数</summary><p>解码器预测表面附近的距离值。默认规则把没有预测的区域都当作外部。如果这片区域实际在模型内部，正负号交界处就可能多生成一层表面。实验变体用相邻预测值的符号投票判断内部，接触外框的空白区域仍算外部。全程没有用原件纠错，也没有删壳或补洞。</p><p>在「S2 提面实验」里，0.2 和 0 是从同一份距离场提取曲面的阈值。每个阈值分别测试默认外部和推断内外两种规则。「输入 SDF」直接从输入距离场提面，跳过神经网络，供估计输入转换损失。</p></details>
 <details><summary>如何测量精度和闭合性</summary>
 <p>输入为原始犰狳、亚洲龙最大闭合壳和程序生成的浮雕三叶结。只做 Shape VAE 往返，取后验均值，跳过 DDCM、条件图和残差。保留原始提面结果，不补洞、不焊接、不删小壳。用原始变换还原坐标，未做事后配准。旋转预览均经过相同网格聚类，不能从预览数破洞。</p>
 <p>三轮各从两个表面按面积各取 10 万点，计算到对面三角形的最近距离。每轮 RMS 合并两个方向的均方误差再开方，P99 取两方向较大值，表中为三轮中位数。只看最大壳的补充测量用于定位误差，未参与整模比较。</p>
 <p>TRELLIS.2 复测既有 1024³ FDG 往返网格。混元 3D 2.1 和 TripoSG 使用相同原件的表面点及法向，分别输入 81,920 与 204,800 点，按各自接口确定性编码，使用相同的自适应零等值面提取，分别输出 256³ 和 512³。粗网格可能漏掉极细结构。三条路径的输入表示、潜变量数量、分辨率和提面算法不同，结论适用于这三件白模的整条重建流程。</p>
-<p><a href="./vae-scores.csv" download>下载完整测量表 CSV</a>　·　<a href="https://github.com/microsoft/TRELLIS.2">TRELLIS.2</a>　·　<a href="https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1">混元 3D 2.1</a>　·　<a href="https://github.com/VAST-AI-Research/TripoSG">TripoSG</a></p>
+<p>Direct3D-S2 v1.1 使用 512³ 稀疏距离场。最长轴缩放至 1.90，截断半径取 3 格，CPU 全精度适配，后验取均值。主表采用官方默认的外部填充值 +1 和提面阈值 0.2，保留 Marching Cubes 的原始顶点与面，跳过网格自动清理。对照组仅改变提面规则。各流程的输入、分辨率和提面方式不同，表中数值不能单独衡量网络权重。</p>
+<p><a href="https://huggingface.co/TencentARC/Pixal3D/tree/main/ckpts">Pixal3D 权重清单</a>　·　<a href="https://github.com/DreamTechAI/Direct3D-S2/blob/a1cf235b2881cff04a91900060a9546b40e7ee5d/direct3d_s2/models/autoencoders/ss_vae.py">Direct3D-S2 提面代码</a>　·　<a href="https://github.com/DreamTechAI/Direct3D-S2/issues/61#issuecomment-3409622220">作者的输入说明</a></p>
+<p><a href="./vae-all.csv" download>下载完整测量表 CSV</a>　·　<a href="https://github.com/microsoft/TRELLIS.2">TRELLIS.2</a>　·　<a href="https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1">混元 3D 2.1</a>　·　<a href="https://github.com/VAST-AI-Research/TripoSG">TripoSG</a></p>
 </details></section>
 <section id="rate" class="study">
 <div class="eyebrow">犰狳　/　四图 32 步　/　M013</div>

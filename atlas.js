@@ -56,7 +56,7 @@ function syncUrl(){
  history.replaceState(null,'','?'+q+location.hash)
 }
 let yaw=0,pitch=0,zoom=1,pan=[0,0],claw=false,spin=false,solo=-1,epoch=0,stats,frame=0;
-let q=new URLSearchParams(location.search),model=+q.get('model')||0,group=q.has('group')?(+q.get('group')||0):(vaeGroups[model]??0);
+let q=new URLSearchParams(location.search),model=+q.get('model')||0,group=q.has('group')?(+q.get('group')||0):(finalGroups[model]??0);
 if(!models[model])model=0;if(!models[model][2][group])group=0;
 claw=model===0&&group===2&&q.get("hand")==="1";
 const cells=[],cache=new Map();
@@ -87,10 +87,12 @@ async function show(){
  const g=++epoch;focus(-1);reset();
  const [,size,groups]=models[model],[,keys,key,title,note]=groups[group];
  syncUrl();
- const vaeMode=vaeGroups[model]===group;
- tabs('models',models.map(m=>m[0]),model,i=>openGroup(i,vaeMode?(vaeGroups[i]??0):(i===0?2:0)));
- renderVae(vaeGroups[model]!=null?model:0);
- const order=model===0?[vaeGroups[0],2,0,1]:groups.map((_,i)=>i).sort((a,b)=>Number(b===vaeGroups[model])-Number(a===vaeGroups[model]));
+ const family=[finalGroups,fieldGroups,vaeGroups].find(g=>g[model]===group);
+ const vaeMode=!!family;
+ tabs('models',models.map(m=>m[0]),model,i=>openGroup(i,vaeMode?(family[i]??0):(i===0?2:0)));
+ renderVae(vaeGroups[model]!=null?model:0,family||finalGroups);
+ const primary=[finalGroups[model],fieldGroups[model],vaeGroups[model]].filter(i=>i!==undefined);
+ const order=model===0?[...primary,2]:[...primary,...groups.map((_,i)=>i).filter(i=>!primary.includes(i))];
  tabs('groups',order.map(i=>groups[i][0]),order.indexOf(group),i=>openGroup(model,order[i]));
  const more=$('more');more.hidden=model!==0;
  more.replaceChildren(new Option('更多实验',''));more.firstChild.disabled=true;
