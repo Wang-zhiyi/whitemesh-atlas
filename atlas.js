@@ -46,6 +46,7 @@ arm.push(
  ['VAE 前两层',['lab/vae0','lab/vae1','lab/vae2','lab/vae3'],'36,233','最粗一层的参考活跃格与预测相同','固定同一份 VAE 潜变量，逐层提供参考格。前两层只带来很小变化。'],
  ['仅连接的限位',['lab/replay','lab/gap','lab/margin1','lab/margin10'],'同一实包','固定三角面连接，改变格内位置','四列均只发送连接纠错，各有不同程度的接触疑点。验收时还需检查非流形边和局部交叠。']
 );
+const vaeGroups=registerVae(models,names);
 const handKeys=['lab/original-hand','lab/vae0-hand','lab/four0-hand','lab/fine10-hand'];
 function openGroup(m,i,hand=false){
  model=m;group=i;claw=!!hand&&m===0&&i===2;show()
@@ -55,7 +56,7 @@ function syncUrl(){
  history.replaceState(null,'','?'+q+location.hash)
 }
 let yaw=0,pitch=0,zoom=1,pan=[0,0],claw=false,spin=false,solo=-1,epoch=0,stats,frame=0;
-let q=new URLSearchParams(location.search),model=+q.get('model')||0,group=q.has('group')?(+q.get('group')||0):(model===0?2:0);
+let q=new URLSearchParams(location.search),model=+q.get('model')||0,group=q.has('group')?(+q.get('group')||0):(vaeGroups[model]??0);
 if(!models[model])model=0;if(!models[model][2][group])group=0;
 claw=model===0&&group===2&&q.get("hand")==="1";
 const cells=[],cache=new Map();
@@ -86,12 +87,14 @@ async function show(){
  const g=++epoch;focus(-1);reset();
  const [,size,groups]=models[model],[,keys,key,title,note]=groups[group];
  syncUrl();
- tabs('models',models.map(m=>m[0]),model,i=>openGroup(i,i===0?2:0));
- const order=model===0?[2,0,1]:groups.map((_,i)=>i);
+ const vaeMode=vaeGroups[model]===group;
+ tabs('models',models.map(m=>m[0]),model,i=>openGroup(i,vaeMode?(vaeGroups[i]??0):(i===0?2:0)));
+ renderVae(vaeGroups[model]!=null?model:0);
+ const order=model===0?[vaeGroups[0],2,0,1]:groups.map((_,i)=>i).sort((a,b)=>Number(b===vaeGroups[model])-Number(a===vaeGroups[model]));
  tabs('groups',order.map(i=>groups[i][0]),order.indexOf(group),i=>openGroup(model,order[i]));
  const more=$('more');more.hidden=model!==0;
  more.replaceChildren(new Option('更多实验',''));more.firstChild.disabled=true;
- if(model===0){groups.forEach(([label],i)=>{if(i>2)more.add(new Option(label,i))});more.value=group>2?group:''}
+ if(model===0){groups.forEach(([label],i)=>{if(!order.includes(i))more.add(new Option(label,i))});more.value=!order.includes(group)?group:''}
  more.onchange=()=>openGroup(0,Number(more.value));
  $('hand').hidden=model!==0||group!==2;$('hand').textContent=claw?'返回全身':'指爪原面';$('hand').setAttribute('aria-pressed',claw);
  $('hand').onclick=()=>openGroup(0,2,!claw);
@@ -102,7 +105,11 @@ async function show(){
  c.ready=false;c.canvas.style.visibility='hidden';f('.loading').textContent='正在载入网格…';
  f('h3').textContent=names[k][0];f('small').textContent=names[k][1];c.canvas.setAttribute('aria-label',names[k].join(' ')+'，用方向键旋转');
  const values=[b?fmt(b)+' B':'—',b?(model===2?'≈ ':'')+(size/b).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'×':'—',pct(a),pct(v),fmt(n),fmt(e),fmt(h)];
- f('.stats').innerHTML=['实际码流','压缩比','原件 RMS','VAE RMS','全模面数','边界边','非流形边'].map((label,j)=>'<div class="row"><span>'+label+'</span><b class="'+(v?'good':'')+'">'+values[j]+'</b></div>').join('');
+ if(vaeMode){
+   const row=VAE_REPORT.rows[k];
+   const data=[pct(row.rms),pct(row.p99),fmt(row.faces),fmt(row.boundary),fmt(row.nonmanifold),row.shells==null?'—':fmt(row.shells),fmt(row.zero)];
+   f('.stats').innerHTML=['原件 RMS','双向 P99','全模面数','边界边','非流形边','连通壳','零面积面'].map((label,j)=>'<div class="row"><span>'+label+'</span><b>'+data[j]+'</b></div>').join('');
+ }else f('.stats').innerHTML=['实际码流','压缩比','原件 RMS','VAE RMS','全模面数','边界边','非流形边'].map((label,j)=>'<div class="row"><span>'+label+'</span><b class="'+(v?'good':'')+'">'+values[j]+'</b></div>').join('');
  try{
  const path=claw?handKeys[i]:k;
  if(!cache.has(path))cache.set(path,fetch('./'+path+'.bin').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(unpack));
@@ -117,4 +124,4 @@ $('spin').onclick=()=>setSpin(!spin);$('shade').onchange=draw;$('reset').onclick
 $('plus').onclick=()=>scale(1.3);$('minus').onclick=()=>scale(1/1.3);
 $('share').onclick=async()=>{const url=location.href;try{await navigator.clipboard.writeText(url);$('share').lastElementChild.textContent='已复制';setTimeout(()=>$('share').lastElementChild.textContent='复制链接',1700)}catch{window.prompt('复制当前对比链接',url)}};
 window.addEventListener('resize',draw);window.addEventListener('keydown',e=>{if(e.key==='Escape')focus(-1)});
-const ready=Promise.all(['./metrics.json','./lab/data.json'].map(path=>fetch(path).then(r=>r.json()))).then(([data,lab])=>{stats={...data,...lab.stats};initStudy(lab);for(let i=0;i<4;i++)cells.push(cell(i));return show()}).catch(()=>{$('detail').textContent='初始化失败，请刷新或换用新版浏览器。'});
+const ready=Promise.all(['./metrics.json','./lab/data.json'].map(path=>fetch(path).then(r=>r.json()))).then(([data,lab])=>{stats={...data,...lab.stats};for(const key of Object.keys(VAE_REPORT.rows))stats[key]=[];initStudy(lab);renderVae(vaeGroups[model]==null?0:model);for(let i=0;i<4;i++)cells.push(cell(i));return show()}).catch(()=>{$('detail').textContent='初始化失败，请刷新或换用新版浏览器。'});

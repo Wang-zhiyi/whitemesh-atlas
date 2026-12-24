@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f8fb">
 <link rel="icon" href="./atlas.svg" type="image/svg+xml"><title>Mesh Atlas · 三维白模压缩实验</title>
-<link rel="stylesheet" href="./atlas.css"><link rel="stylesheet" href="./study.css"><script src="./renderer.js" defer></script><script src="./study.js" defer></script><script src="./atlas.js" defer></script></head>
+<link rel="stylesheet" href="./atlas.css"><link rel="stylesheet" href="./study.css"><script src="./renderer.js" defer></script><script src="./study.js" defer></script><link rel="stylesheet" href="./vae.css"><script src="./vae-data.js" defer></script><script src="./vae.js" defer></script><script src="./atlas.js?v=25" defer></script></head>
 <body id="top">
-<header><div class="wrap bar"><a class="brand" href="#top"><svg width="35" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 1 34 10 34 26 18 35 2 26 2 10Z" fill="#235be4"/><path d="M2 10 18 18 34 10 18 1ZM2 10 10 22 18 18 26 22 34 10M2 26 10 22 18 35 26 22 34 26M18 1V35" stroke="white" stroke-width="1.3"/></svg>Mesh Atlas</a><nav><a href="#bench">模型对比</a><a href="#rate">压缩比</a><a href="#ablation">量化实验</a><a href="#water">水密性</a><a href="#results">六项验证</a><a href="#plan">下一步</a></nav><button id="share"><svg viewBox="0 0 24 24"><path d="M10 14l4-4m-6 1-2 2a4 4 0 1 0 5 6l3-3m-4-8 3-3a4 4 0 1 1 5 6l-2 2"/></svg><span>复制链接</span></button></div></header>
+<header><div class="wrap bar"><a class="brand" href="#top"><svg width="35" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 1 34 10 34 26 18 35 2 26 2 10Z" fill="#235be4"/><path d="M2 10 18 18 34 10 18 1ZM2 10 10 22 18 18 26 22 34 10M2 26 10 22 18 35 26 22 34 26M18 1V35" stroke="white" stroke-width="1.3"/></svg>Mesh Atlas</a><nav><a href="#bench">模型对比</a><a href="#vae">VAE 横评</a><a href="#rate">压缩比</a><a href="#ablation">量化实验</a><a href="#water">水密性</a><a href="#results">六项验证</a><a href="#plan">下一步</a></nav><button id="share"><svg viewBox="0 0 24 24"><path d="M10 14l4-4m-6 1-2 2a4 4 0 1 0 5 6l3-3m-4-8 3-3a4 4 0 1 1 5 6l-2 2"/></svg><span>复制链接</span></button></div></header>
 <main class="wrap">
 <section id="bench">
 <div class="intro"><div><h1>三维白模压缩对比</h1><p>旋转任一模型，观察四栏的轮廓、表面细节与开边。</p></div><div class="pills" id="models" aria-label="选择模型"></div></div>
@@ -16,6 +16,22 @@
 <div class="foot"><span>拖动同步旋转 · 滚轮缩放 · 按住 Shift 拖动平移 · 双击复位</span><span id="caption">旋转预览经过简化，测量使用完整网格。</span></div>
 <aside><strong id="key"></strong><div><h3 id="finding"></h3><p id="detail"></p></div></aside>
 </section>
+<section id="vae" class="study">
+<div class="eyebrow">独立编解码　/　M025　/　3 件白模</div>
+<h2>表面闭合后，细节还在吗？</h2>
+<p id="vaeSummary"></p>
+<div class="v-controls"><div id="specimens" class="switches"></div><a id="vOrbit" href="#bench">回到四栏旋转对照 ↑</a></div>
+<div class="v-tools"><div id="vCrop" class="switches"></div><span>完整网格同角度渲染 · 点击图片看原图</span></div>
+<div id="vGallery"></div>
+<div class="v-read" id="vRead"></div>
+<div class="v-scroll"><table id="vTable"><thead><tr><th>模型与提面分辨率</th><th>原件 RMS ↓</th><th>双向 P99 ↓</th><th>边界边</th><th>非流形边</th><th>连通壳</th><th>零面积面</th><th>总面数</th></tr></thead><tbody id="vRows"></tbody></table></div>
+<p class="v-small">RMS 与 P99 均按原件包围盒对角线归一化。横线表示未适用或未单独统计。原件为单壳。零边界边只说明按索引统计时没有开边，多壳、零面积面及自交仍需另查。</p>
+<details><summary>如何测量精度和闭合性</summary>
+<p>输入为原始犰狳、亚洲龙最大闭合壳和程序生成的浮雕三叶结。只做 Shape VAE 往返，取后验均值，跳过 DDCM、条件图和残差。保留原始提面结果，不补洞、不焊接、不删小壳。用原始变换还原坐标，未做事后配准。旋转预览均经过相同网格聚类，不能从预览数破洞。</p>
+<p>三轮各从两个表面按面积各取 10 万点，计算到对面三角形的最近距离。每轮 RMS 合并两个方向的均方误差再开方，P99 取两方向较大值，表中为三轮中位数。只看最大壳的补充测量用于定位误差，未参与整模比较。</p>
+<p>TRELLIS.2 复测既有 1024³ FDG 往返网格。混元 3D 2.1 和 TripoSG 使用相同原件的表面点及法向，分别输入 81,920 与 204,800 点，按各自接口确定性编码，使用相同的自适应零等值面提取，分别输出 256³ 和 512³。粗网格可能漏掉极细结构。三条路径的输入表示、潜变量数量、分辨率和提面算法不同，结论适用于这三件白模的整条重建流程。</p>
+<p><a href="./vae-scores.csv" download>下载完整测量表 CSV</a>　·　<a href="https://github.com/microsoft/TRELLIS.2">TRELLIS.2</a>　·　<a href="https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1">混元 3D 2.1</a>　·　<a href="https://github.com/VAST-AI-Research/TripoSG">TripoSG</a></p>
+</details></section>
 <section id="rate" class="study">
 <div class="eyebrow">犰狳　/　四图 32 步　/　M013</div>
 <h2>四张条件图占了多少空间？</h2>
@@ -83,7 +99,7 @@
 <section id="methods"><h2>怎样读这些数字</h2>
 <details open><summary>原件误差与 VAE 误差</summary><p>白模只包含几何形状。VAE 往返将原件编码成潜变量再解码，即使跳过 DDCM 也会改变表面。原件 RMS 衡量端到端偏差，VAE RMS 直接测量输出与 VAE 往返网格之间的距离。两列不能相减来分摊误差。</p><p>按表面积双向采样，计算点到对面网格最近三角形的均方根距离，按原件包围盒对角线归一化，越低越好。未测或不适用的项目显示为「—」。边界边只有一个邻面，非流形边有三个及以上邻面。两项为零仍需检查方向、接触和拓扑。</p></details>
 <details><summary>传统基线、采样步数与压缩比</summary><p>传统组以 VAE 输出为输入，在各档预算内按初筛误差选取 QEM 减面与 Draco 编码结果。尚未验证独立 SOTA。16、32、64 步指逐步生成形状潜变量的迭代次数。增加步数会改变包长。去掉噪声码本、直接传浮点引导方向的对照中，16 步犰狳的包超过原文件大小，平均误差下降但尾部误差上升。</p><p>压缩比为输入字节除以实包字节，不含共享权重。犰狳、Lucy 和三叶结使用原始 PLY 文件大小，亚洲龙按主壳二进制几何载荷估计，每个顶点 12 B，每个三角面 13 B，不含文件头。四图和纠错数据已计入对应实包。不同模型的压缩比不能直接排名。</p></details>
-<details><summary>样本来源和研究边界</summary><p>犰狳与 Lucy 来自 Stanford University Computer Graphics Laboratory，亚洲龙由 XYZ RGB Inc. 提供，均收录于 <a href="https://graphics.stanford.edu/data/3Dscanrep/">Stanford 3D Scanning Repository</a>。仅作非商业研究展示。Lucy 原件含开边，亚洲龙取最大闭合主壳。浮雕三叶结为本项目在冻结参数后构造的程序样本。候选 Happy Buddha 有 242 个零面积面，未进入压缩测试。</p><p>本页汇总 WhiteMesh3D 的 M007–M017 实测。第三件独立真实扫描盲测、原生 1536³ 全级联与人工盲评仍待完成。</p></details>
+<details><summary>样本来源和研究边界</summary><p>犰狳与 Lucy 来自 Stanford University Computer Graphics Laboratory，亚洲龙由 XYZ RGB Inc. 提供，均收录于 <a href="https://graphics.stanford.edu/data/3Dscanrep/">Stanford 3D Scanning Repository</a>。仅作非商业研究展示。Lucy 原件含开边，亚洲龙取最大闭合主壳。浮雕三叶结为本项目在冻结参数后构造的程序样本。候选 Happy Buddha 有 242 个零面积面，未进入压缩测试。</p><p>本页汇总 WhiteMesh3D 的 M007–M017 和 M025 实测。第三件独立真实扫描盲测、原生 1536³ 全级联与人工盲评仍待完成。</p></details>
 </section>
 <footer>Mesh Atlas · WhiteMesh3D · 2026.12.24 <a href="#top">返回顶部</a></footer>
 </main>
