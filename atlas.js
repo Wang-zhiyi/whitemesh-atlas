@@ -47,6 +47,35 @@ arm.push(
  ['仅连接的限位',['lab/replay','lab/gap','lab/margin1','lab/margin10'],'同一实包','固定三角面连接，改变格内位置','四列均只发送连接纠错，各有不同程度的接触疑点。验收时还需检查非流形边和局部交叠。']
 );
 const vaeGroups=registerVae(models,names);
+// M027 shares only the already public, reduced preview geometry with the standalone page.
+const wuIndex=models.length,wuData={"wukong/v/wu-source":[["原始白模","Ultra3D · 025 号样例"],[null,null,null,1726940,0,379]],"wukong/v/wu-vae":[["VAE 往返","1024³ · 仅编解码"],[null,0.005790099665445844,0.022533788459967966,9043426,131481,110331]],"wukong/v/wu-q0":[["四图基础","32 步 · 无残差"],[2294665,0.03208746052402081,0.10118587458805246,8994350,174299,149489]],"wukong/v/wu-q8":[["四图加残差","8 位 · 未纠错"],[2715508,0.0057959811443019935,0.022502583657444755,9043166,131319,109921]],"wukong/v/wu-q4":[["四图低 4 位","预测辅助 · 未纠错"],[2540565,0.007503299123119262,0.02671838706382442,9057438,146300,127534]],"wukong/v/wu-q6":[["直编 6 位","潜变量 · 未纠错"],[372650,0.006370724692297444,0.0239408252450971,9048452,137122,116989]],"wukong/v/wu-q9":[["直编 8 位","潜变量 · 未纠错"],[442748,0.005831073564975982,0.022501763104915244,9044148,131613,110907]],"wukong/v/wu-f8":[["四图完整方案","8 位残差 + 连接纠错"],[2964238,0.004125122319828146,0.012935631223002108,8991860,0,17]],"wukong/v/wu-f9":[["直编加纠错","8 位潜变量 + 连接纠错"],[693330,0.004137129795927937,0.012985392357751334,8991860,0,17]],"wukong/v/wu-f4":[["低 4 位纠错","四图 · 低位与连接"],[2895249,0.004872731892132697,0.014625108484681642,8991860,0,17]],"wukong/v/wu-f0":[["无残差纠错","四图 · 仅纠正连接"],[3254710,0.010683217439699813,0.02913253742943052,8991860,0,17]]};
+for(const [k,[label]] of Object.entries(wuData))names[k]=label;
+const wuPanels=[
+ ['结果总览',['source','vae','f8','f9'],'76.61%','直编加纠错的整包比四图完整方案小 76.61%','整包从 2,964,238 B 降到 693,330 B。两者 RMS 分别为 0.004125% 和 0.004137%。若已知条件图，扣掉条件块后只差 3,067 B。两者仍各有 17 条非流形边。'],
+ ['四图预测',['q0','q4','q8','f8'],'0.004125%','先补潜变量信息，再纠正网格连接','四图预测不加残差时 RMS 为 0.032087%。8 位残差将它降至 0.005796%，仍有 131,319 条边界边。分层纠错和格内限位后边界边为 0，尚未证明完全水密。'],
+ ['残差开销',['f0','f4','f8','f9'],'+290,472 B','去掉残差，四图方案的整包反而变大','前三栏固定四图条件，分别不发残差、传低四位和传八位残差。去掉残差节省 420,843 B，纠错与封装却多用 711,315 B。第四栏直编不需要条件图。'],
+ ['潜变量直编',['vae','q6','q9','f9'],'693,330 B','直编也需要额外的连接信息','6 位与 8 位直编都不传条件图。8 位直编从 442,748 B 增至 693,330 B 后，边界边从 131,613 条降到 0。VAE 往返是精度参照，没有独立码包。']
+].map(([label,keys,...rest])=>[label,keys.map(tag=>'wukong/v/wu-'+tag),...rest]);
+models.push(['悟空',31082448,wuPanels]);
+const wuAngles=[['head','头冠与毛发'],['armor','肩甲'],['180','正面'],['45','斜侧'],['0','背面']];
+function renderWu(panel,angle){
+ const [label,keys]=wuPanels[panel], [key,view]=wuAngles[angle];
+ tabs('wuPanels',wuPanels.map(x=>x[0]),panel,i=>{openGroup(wuIndex,i)});
+ tabs('wuAngles',wuAngles.map(x=>x[1]),angle,i=>{
+   q.set('wuView',wuAngles[i][0]);syncUrl();renderWu(panel,i)
+ });
+ $('wuRotate').href='?model='+wuIndex+'&group='+panel+'&wuView='+key+'#bench';
+ $('wuRotate').onclick=e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+   e.preventDefault();openGroup(wuIndex,panel);location.hash='bench';$('bench').scrollIntoView()
+ };
+ $('wuPair').href='./wukong/?a='+keys[2].split('/').pop()+'&b='+keys[3].split('/').pop()+'&view='+key;
+ $('wuGallery').innerHTML=keys.map(k=>{
+    const src='./'+k+'-'+key+'.webp', name=names[k][0], [bytes,rms]=wuData[k][1];
+    return '<a href="'+src+'" target="_blank" rel="noopener"><b>'+name+'</b><img loading="lazy" alt="'+name+' · '+view+'" width="1024" height="1024" src="'+src+'"><span>'+(bytes?fmt(bytes)+' B':'参考网格')+' · RMS '+pct(rms)+'</span></a>'
+ }).join('');
+ $('wuFinding').textContent=wuPanels[panel][3]+'。'+wuPanels[panel][4];
+}
 const handKeys=['lab/original-hand','lab/vae0-hand','lab/four0-hand','lab/fine10-hand'];
 function openGroup(m,i,hand=false){
  model=m;group=i;claw=!!hand&&m===0&&i===2;show()
@@ -62,7 +91,7 @@ claw=model===0&&group===2&&q.get("hand")==="1";
 const cells=[],cache=new Map();
 function draw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;for(const c of cells)if(c.ready&&!c.el.hidden)c.device.draw()})}
 function setSpin(b){if(b===spin)return;spin=b;$('spin').setAttribute('aria-pressed',b);$('spin').lastElementChild.textContent=b?'暂停旋转':'自动旋转';if(b){let t=performance.now();requestAnimationFrame(function tick(n){if(!spin)return;yaw+=Math.min(75,n-t)*.00055;t=n;draw();requestAnimationFrame(tick)})}}
-function reset(){setSpin(false);pan=[0,0];zoom=1;yaw=pitch=0;$('view').selectedIndex=0;draw()}
+function reset(){setSpin(false);pan=[0,0];zoom=1;yaw=model===wuIndex?Math.PI:0;pitch=0;$('view').selectedIndex=0;draw()}
 function scale(s){zoom=Math.min(12,Math.max(.5,zoom*s));draw()}
 function focus(i){solo=i;$('deck').classList.toggle('focus',solo>=0);cells.forEach((c,j)=>{c.el.hidden=solo>=0&&j!==solo;c.btn.title=solo<0?'单独查看':'返回四栏';c.btn.setAttribute('aria-label',c.btn.title);c.btn.innerHTML=solo<0?'<svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>':'返回四栏'});draw()}
 function cell(i){
@@ -89,6 +118,9 @@ async function show(){
  syncUrl();
  const family=[finalGroups,fieldGroups,vaeGroups].find(g=>g[model]===group);
  const vaeMode=!!family;
+ const isWu=model===wuIndex;
+ if(isWu||!$('wuGallery').innerHTML)renderWu(isWu?group:0,Math.max(0,wuAngles.findIndex(x=>x[0]===q.get('wuView'))));
+ $('wuJump').hidden=!isWu;
  tabs('models',models.map(m=>m[0]),model,i=>openGroup(i,vaeMode?(family[i]??0):(i===0?2:0)));
  renderVae(vaeGroups[model]!=null?model:0,family||finalGroups);
  const primary=[finalGroups[model],fieldGroups[model],vaeGroups[model]].filter(i=>i!==undefined);
@@ -100,14 +132,16 @@ async function show(){
  more.onchange=()=>openGroup(0,Number(more.value));
  $('hand').hidden=model!==0||group!==2;$('hand').textContent=claw?'返回全身':'指爪原面';$('hand').setAttribute('aria-pressed',claw);
  $('hand').onclick=()=>openGroup(0,2,!claw);
- $('caption').textContent=claw?'指爪保留局部原面，裁剪边缘不计入全模指标。':'旋转预览经过简化，测量使用完整网格。';
+ $('caption').textContent=isWu?'悟空旋转预览已减面，P99 取双向较大值。下方可看完整网格渲染。':claw?'指爪保留局部原面，裁剪边缘不计入全模指标。':'旋转预览经过简化，测量使用完整网格。';
  $('key').textContent=key;$('finding').textContent=title;$('detail').textContent=note;
  await Promise.all(keys.map(async(k,i)=>{
  const c=cells[i],f=c.find,[b,a,v,n,e,h]=stats[k];
  c.ready=false;c.canvas.style.visibility='hidden';f('.loading').textContent='正在载入网格…';
  f('h3').textContent=names[k][0];f('small').textContent=names[k][1];c.canvas.setAttribute('aria-label',names[k].join(' ')+'，用方向键旋转');
  const values=[b?fmt(b)+' B':'—',b?(model===2?'≈ ':'')+(size/b).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'×':'—',pct(a),pct(v),fmt(n),fmt(e),fmt(h)];
- if(vaeMode){
+ if(isWu){
+   f('.stats').innerHTML=['实际码流','压缩比','原件 RMS','双向 P99','全模面数','边界边','非流形边'].map((label,j)=>'<div class="row"><span>'+label+'</span><b>'+values[j]+'</b></div>').join('');
+ }else if(vaeMode){
    const row=VAE_REPORT.rows[k];
    const data=[pct(row.rms),pct(row.p99),fmt(row.faces),fmt(row.boundary),fmt(row.nonmanifold),row.shells==null?'—':fmt(row.shells),fmt(row.zero)];
    f('.stats').innerHTML=['原件 RMS','双向 P99','全模面数','边界边','非流形边','连通壳','零面积面'].map((label,j)=>'<div class="row"><span>'+label+'</span><b>'+data[j]+'</b></div>').join('');
@@ -121,9 +155,9 @@ async function show(){
  }));
  if(epoch===g&&cache.size>8)for(const k of cache.keys())if(!(claw?handKeys:keys).includes(k))cache.delete(k)
 }
-$('view').onchange=()=>{setSpin(false);[yaw,pitch]=[[0,0],[Math.PI,0],[Math.PI/2,0],[0,Math.PI/2]][$('view').selectedIndex];draw()};
+$('view').onchange=()=>{setSpin(false);[yaw,pitch]=[[0,0],[Math.PI,0],[Math.PI/2,0],[0,Math.PI/2]][$('view').selectedIndex];if(model===wuIndex&&$('view').selectedIndex!==3)yaw+=Math.PI;draw()};
 $('spin').onclick=()=>setSpin(!spin);$('shade').onchange=draw;$('reset').onclick=reset;
 $('plus').onclick=()=>scale(1.3);$('minus').onclick=()=>scale(1/1.3);
 $('share').onclick=async()=>{const url=location.href;try{await navigator.clipboard.writeText(url);$('share').lastElementChild.textContent='已复制';setTimeout(()=>$('share').lastElementChild.textContent='复制链接',1700)}catch{window.prompt('复制当前对比链接',url)}};
 window.addEventListener('resize',draw);window.addEventListener('keydown',e=>{if(e.key==='Escape')focus(-1)});
-const ready=Promise.all(['./metrics.json','./lab/data.json'].map(path=>fetch(path).then(r=>r.json()))).then(([data,lab])=>{stats={...data,...lab.stats};for(const key of Object.keys(VAE_REPORT.rows))stats[key]=[];initStudy(lab);renderVae(vaeGroups[model]==null?0:model);for(let i=0;i<4;i++)cells.push(cell(i));return show()}).catch(()=>{$('detail').textContent='初始化失败，请刷新或换用新版浏览器。'});
+const ready=Promise.all(['./metrics.json','./lab/data.json'].map(path=>fetch(path).then(r=>r.json()))).then(([data,lab])=>{stats={...data,...lab.stats};for(const [k,[,measure]] of Object.entries(wuData))stats[k]=measure;for(const key of Object.keys(VAE_REPORT.rows))stats[key]=[];initStudy(lab);renderVae(vaeGroups[model]==null?0:model);for(let i=0;i<4;i++)cells.push(cell(i));return show()}).catch(()=>{$('detail').textContent='初始化失败，请刷新或换用新版浏览器。'});

@@ -1,18 +1,28 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f8fb">
 <link rel="icon" href="./atlas.svg" type="image/svg+xml"><title>Mesh Atlas · 三维白模压缩实验</title>
-<link rel="stylesheet" href="./atlas.css"><link rel="stylesheet" href="./study.css"><script src="./renderer.js" defer></script><script src="./study.js" defer></script><link rel="stylesheet" href="./vae.css?v=26"><script src="./vae-data.js" defer></script><script src="./m026-data.js" defer></script><script src="./vae.js?v=26" defer></script><script src="./atlas.js?v=26" defer></script><style>
+<link rel="stylesheet" href="./atlas.css"><link rel="stylesheet" href="./study.css"><script src="./renderer.js" defer></script><script src="./study.js" defer></script><link rel="stylesheet" href="./vae.css?v=26"><script src="./vae-data.js" defer></script><script src="./m026-data.js" defer></script><script src="./vae.js?v=26" defer></script><script src="./atlas.js?v=27b" defer></script><style>
 .latest-m027{display:flex;align-items:center;gap:14px;background:#eaf1ff;border:1px solid #d4e1fd;color:#142b52;border-radius:12px;padding:13px 18px;margin:20px auto 0;line-height:1.5}
 .latest-m027:hover{border-color:#84a4ed}.latest-m027 .issue{font:700 12px/1.6 Consolas,monospace;background:#235be4;color:white;border-radius:5px;padding:3px 7px}
 .latest-m027 .desc{margin-left:16px;color:#3e5578;font-size:14px}.jump-m027{font-size:14px;margin-left:auto;color:#1d50c8;font-weight:600;white-space:nowrap}
 @media(max-width:1250px){header nav{gap:16px}}
 @media(max-width:1030px){header nav{display:none}.latest-m027 .desc{display:block;margin:3px 0 0}}
 @media(max-width:670px){.latest-m027{padding:12px;gap:8px;margin-top:14px}.latest-m027 .desc{display:none}.latest-m027 strong{font-size:15px}.jump-m027{font-size:13px}}
+#groups{flex-wrap:wrap;row-gap:0}
+#wuGallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
+#wuGallery a{background:white;display:grid;grid-template-rows:auto 1fr auto;color:#162a47;border-radius:12px;border:1px solid var(--line);overflow:hidden}
+#wuGallery a:hover{border-color:var(--blue)}#wuGallery img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#ecf1f0}
+#wuGallery b,#wuGallery span{display:block;padding:11px 14px}#wuGallery span{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+#wukong .v-controls{margin-top:14px}#wukong .switches{margin:0}#wukong .wu-links{display:flex;flex-wrap:wrap;gap:9px 20px;margin:18px 0}
+#wukong .wu-links a,#wuJump{font-weight:600}#wukong details p{font-size:14px}
+#wukong .wu-pair td{background:#eff5ff;color:#1d499d;font-weight:600}
+@media(max-width:850px){#wuGallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#wuGallery b,#wuGallery span{padding:8px}#wuGallery span{font-size:12px}.pills{flex-wrap:wrap}}
+@media(max-width:520px){.pills button{font-size:13px;padding:0 4px}.pills button:nth-child(4){flex:1.5}#groups{gap:3px 12px}#groups button{font-size:14px}.experiments{width:100%}#wukong .switches{gap:5px}#wukong .switches button{font-size:13px;padding:0 7px}.latest-m027{flex-wrap:wrap}}
 </style></head>
 <body id="top">
-<header><div class="wrap bar"><a class="brand" href="#top"><svg width="35" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 1 34 10 34 26 18 35 2 26 2 10Z" fill="#235be4"/><path d="M2 10 18 18 34 10 18 1ZM2 10 10 22 18 18 26 22 34 10M2 26 10 22 18 35 26 22 34 26M18 1V35" stroke="white" stroke-width="1.3"/></svg>Mesh Atlas</a><nav><a href="#bench">模型对比</a><a href="./wukong/">悟空实测</a><a href="#vae">VAE 横评</a><a href="#rate">压缩比</a><a href="#ablation">量化实验</a><a href="#water">水密性</a><a href="#results">六项验证</a><a href="#plan">下一步</a></nav><button id="share"><svg viewBox="0 0 24 24"><path d="M10 14l4-4m-6 1-2 2a4 4 0 1 0 5 6l3-3m-4-8 3-3a4 4 0 1 1 5 6l-2 2"/></svg><span>复制链接</span></button></div></header>
+<header><div class="wrap bar"><a class="brand" href="#top"><svg width="35" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 1 34 10 34 26 18 35 2 26 2 10Z" fill="#235be4"/><path d="M2 10 18 18 34 10 18 1ZM2 10 10 22 18 18 26 22 34 10M2 26 10 22 18 35 26 22 34 26M18 1V35" stroke="white" stroke-width="1.3"/></svg>Mesh Atlas</a><nav><a href="#bench">模型对比</a><a href="#wukong">悟空实测</a><a href="#vae">VAE 横评</a><a href="#rate">压缩比</a><a href="#ablation">量化实验</a><a href="#water">水密性</a><a href="#results">六项验证</a><a href="#plan">下一步</a></nav><button id="share"><svg viewBox="0 0 24 24"><path d="M10 14l4-4m-6 1-2 2a4 4 0 1 0 5 6l3-3m-4-8 3-3a4 4 0 1 1 5 6l-2 2"/></svg><span>复制链接</span></button></div></header>
 <main class="wrap">
-<a class="latest-m027" href="./wukong/"><span class="issue">M027</span><span><strong>悟空白模压缩</strong><span class="desc">四图预测与潜变量直编，包长相差 76.61%。放大头冠和肩甲看细节。</span></span><span class="jump-m027">查看对比 →</span></a>
+<a class="latest-m027" href="?model=4&amp;group=0#bench"><span class="issue">M027</span><span><strong>悟空白模压缩</strong><span class="desc">同看原件、VAE、四图和直编。直编加纠错比四图完整包小 76.61%。</span></span><span class="jump-m027">四栏对照 →</span></a>
 <section id="bench">
 <div class="intro"><div><h1>三维白模压缩对比</h1><p>旋转任一模型，观察四栏的轮廓、表面细节与开边。</p></div><div class="pills" id="models" aria-label="选择模型"></div></div>
 <div class="toolbar"><div class="experiments"><div id="groups"></div><select id="more" aria-label="更多犰狳实验"></select></div><div class="tools">
@@ -21,8 +31,50 @@
 <button id="spin" aria-pressed="false"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5"/><path d="M12 3v18"/></svg><span>自动旋转</span></button>
 <button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">+</button><button id="reset"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.3 7M4 5v6h6"/></svg>复位</button></div></div>
 <div id="deck"></div>
-<div class="foot"><span>拖动同步旋转 · 滚轮缩放 · 按住 Shift 拖动平移 · 双击复位</span><span id="caption">旋转预览经过简化，测量使用完整网格。</span></div>
+<div class="foot"><span>拖动同步旋转 · 滚轮缩放 · 按住 Shift 拖动平移 · 双击复位</span><a hidden id="wuJump" href="#wukong">查看悟空全模细节与数据 ↓</a><span id="caption">旋转预览经过简化，测量使用完整网格。</span></div>
 <aside><strong id="key"></strong><div><h3 id="finding"></h3><p id="detail"></p></div></aside>
+</section>
+<section id="wukong" class="study">
+<div class="eyebrow">M027　/　悟空　/　全分辨率网格渲染</div>
+<h2>省掉四张条件图，头冠和肩甲还原得怎样？</h2>
+<p>同一件悟空白模，四图完整方案需要 2,964,238 B，直编潜变量加纠错只用 693,330 B。两者的整模 RMS 很接近。在下方切换局部，点击图片查看原尺寸。</p>
+<div class="v-controls"><div id="wuPanels" class="switches" aria-label="悟空对照组"></div><a id="wuRotate" href="?model=4&amp;group=0#bench">回到四栏同步旋转 ↑</a></div>
+<div class="v-controls"><div id="wuAngles" class="switches" aria-label="悟空局部视角"></div><a id="wuPair" href="./wukong/">后两栏同步放大 ↗</a></div>
+<div id="wuGallery"></div>
+<p class="answer" id="wuFinding" aria-live="polite"></p>
+<p>原件取自 <a href="https://buaacyw.github.io/ultra3d/">Ultra3D 作者的 025 号公开样例</a>，共 1,726,940 面，原始 GLB 为 31,082,448 B。原件自身有 379 条非流形边。评分使用完整网格，每方向采样 10 万点，三个种子取中位数。下表两种距离均按原件包围盒对角线归一化，越低越好。</p>
+<div class="scroll"><table><thead><tr><th scope="col">重建方案</th><th scope="col">整包 B</th><th scope="col">压缩比</th><th scope="col">原件 RMS</th><th scope="col">双向 P99</th><th scope="col">边界边</th><th scope="col">非流形边</th></tr></thead><tbody>
+<tr><td>Ultra3D 原件</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td><td>379</td></tr>
+<tr><td>VAE 往返</td><td>—</td><td>—</td><td>0.005790%</td><td>0.022534%</td><td>131,481</td><td>110,331</td></tr>
+<tr><td>四图 · 无残差</td><td>2,294,665</td><td>13.55×</td><td>0.032087%</td><td>0.101186%</td><td>174,299</td><td>149,489</td></tr>
+<tr><td>四图 · 8 位残差</td><td>2,715,508</td><td>11.45×</td><td>0.005796%</td><td>0.022503%</td><td>131,319</td><td>109,921</td></tr>
+<tr><td>四图 · 低 4 位</td><td>2,540,565</td><td>12.23×</td><td>0.007503%</td><td>0.026718%</td><td>146,300</td><td>127,534</td></tr>
+<tr><td>直编 · 6 位</td><td>372,650</td><td>83.41×</td><td>0.006371%</td><td>0.023941%</td><td>137,122</td><td>116,989</td></tr>
+<tr><td>直编 · 8 位</td><td>442,748</td><td>70.20×</td><td>0.005831%</td><td>0.022502%</td><td>131,613</td><td>110,907</td></tr>
+<tr class="wu-pair"><td>完整方案 · 8 位残差</td><td>2,964,238</td><td>10.49×</td><td>0.004125%</td><td>0.012936%</td><td>0</td><td>17</td></tr>
+<tr class="wu-pair"><td>直编 8 位 + 纠错</td><td>693,330</td><td>44.83×</td><td>0.004137%</td><td>0.012985%</td><td>0</td><td>17</td></tr>
+<tr><td>低 4 位 + 纠错</td><td>2,895,249</td><td>10.74×</td><td>0.004873%</td><td>0.014625%</td><td>0</td><td>17</td></tr>
+<tr><td>无残差 + 纠错</td><td>3,254,710</td><td>9.55×</td><td>0.010683%</td><td>0.029133%</td><td>0</td><td>17</td></tr></tbody></table></div>
+<p class="hint">蓝色两行都包含纠错。两者边界边为 0，仍有 17 条非流形边。四图完整包中条件块占 2,267,841 B，若接收端已有该块，剩余 696,397 B。此处的压缩比使用含全部必要信息的实包，共享权重不计入。单件结果不能证明两种方法等效。</p>
+<details><summary>四件白模去掉残差后，为什么整包都变大了？</summary>
+<p>去掉残差后，纠正连接的成本增加。悟空的残差减少 420,843 B，纠错与封装多用 711,315 B，净增 290,472 B。直接存储潜变量还会省掉条件图，不能把 76.61% 的节省都归给残差。</p>
+<div class="scroll"><table><thead><tr><th scope="col">白模与方案</th><th scope="col">基础包 B</th><th scope="col">残差或低位 B</th><th scope="col">纠错与封装 B</th><th scope="col">整包 B</th><th scope="col">相对 8 位</th><th scope="col">原件 RMS</th></tr></thead><tbody>
+<tr><td>犰狳 · 8 位</td><td>1,316,470</td><td>268,165</td><td>77,389</td><td>1,662,024</td><td>+0.00%</td><td>0.003417%</td></tr>
+<tr><td>犰狳 · 去残差</td><td>1,316,470</td><td>0</td><td>371,598</td><td>1,688,068</td><td>+1.57%</td><td>0.010746%</td></tr>
+<tr><td>犰狳 · 2 位</td><td>1,316,470</td><td>76,688</td><td>164,984</td><td>1,558,142</td><td>-6.25%</td><td>0.005076%</td></tr>
+<tr><td>亚洲龙主壳 · 8 位</td><td>978,688</td><td>149,201</td><td>82,198</td><td>1,210,087</td><td>+0.00%</td><td>0.005628%</td></tr>
+<tr><td>亚洲龙主壳 · 去残差</td><td>978,688</td><td>0</td><td>251,039</td><td>1,229,727</td><td>+1.62%</td><td>0.011218%</td></tr>
+<tr><td>亚洲龙主壳 · 2 位</td><td>978,688</td><td>42,240</td><td>132,628</td><td>1,153,556</td><td>-4.67%</td><td>0.006997%</td></tr>
+<tr><td>浮雕三叶结 · 8 位</td><td>1,689,492</td><td>323,462</td><td>93,053</td><td>2,106,007</td><td>+0.00%</td><td>0.003008%</td></tr>
+<tr><td>浮雕三叶结 · 去残差</td><td>1,689,492</td><td>0</td><td>538,569</td><td>2,228,061</td><td>+5.80%</td><td>0.011100%</td></tr>
+<tr><td>浮雕三叶结 · 2 位</td><td>1,689,492</td><td>93,824</td><td>231,844</td><td>2,015,160</td><td>-4.31%</td><td>0.005108%</td></tr>
+<tr class="wu-pair"><td>悟空 · 8 位残差</td><td>2,294,665</td><td>420,843</td><td>248,730</td><td>2,964,238</td><td>+0.00%</td><td>0.004125%</td></tr>
+<tr><td>悟空 · 无残差</td><td>2,294,665</td><td>0</td><td>960,045</td><td>3,254,710</td><td>+9.80%</td><td>0.010683%</td></tr>
+<tr><td>悟空 · 低 4 位</td><td>2,294,665</td><td>245,900</td><td>354,684</td><td>2,895,249</td><td>-2.33%</td><td>0.004873%</td></tr>
+<tr class="wu-pair"><td>悟空 · 直编 8 位</td><td>442,748</td><td>0</td><td>250,582</td><td>693,330</td><td>-76.61%</td><td>0.004137%</td></tr></tbody></table></div>
+<p>只更换无损编码器，四件白模的残差由 zlib 改用 rANS，包长都只减少了不到 1%。逐字节还原检查均通过。</p></details>
+<p class="hint">另用作者输入图与公开白模做正面投影核对，轮廓交并比为 81.49%。这只反映单视角的一致性。<a href="./wukong/#overlay">查看轮廓叠图与方法 ↗</a></p>
+<div class="wu-links"><a href="./wukong/">悟空独立对比页 ↗</a><a href="./wukong/wukong.csv" download>整模数据 CSV ↓</a><a href="./wukong/cost.csv" download>四件码包明细 CSV ↓</a><a href="./wukong/lossless.csv" download>无损编码 CSV ↓</a></div>
 </section>
 <section id="vae" class="study">
 <div class="eyebrow">独立编解码　/　M025 + M026　/　3 件白模　/　4 种形状重建流程</div>
@@ -117,7 +169,7 @@
 <section id="methods"><h2>怎样读这些数字</h2>
 <details open><summary>原件误差与 VAE 误差</summary><p>白模只包含几何形状。VAE 往返将原件编码成潜变量再解码，即使跳过 DDCM 也会改变表面。原件 RMS 衡量端到端偏差，VAE RMS 直接测量输出与 VAE 往返网格之间的距离。两列不能相减来分摊误差。</p><p>按表面积双向采样，计算点到对面网格最近三角形的均方根距离，按原件包围盒对角线归一化，越低越好。未测或不适用的项目显示为「—」。边界边只有一个邻面，非流形边有三个及以上邻面。两项为零仍需检查方向、接触和拓扑。</p></details>
 <details><summary>传统基线、采样步数与压缩比</summary><p>传统组以 VAE 输出为输入，在各档预算内按初筛误差选取 QEM 减面与 Draco 编码结果。尚未验证独立 SOTA。16、32、64 步指逐步生成形状潜变量的迭代次数。增加步数会改变包长。去掉噪声码本、直接传浮点引导方向的对照中，16 步犰狳的包超过原文件大小，平均误差下降但尾部误差上升。</p><p>压缩比为输入字节除以实包字节，不含共享权重。犰狳、Lucy 和三叶结使用原始 PLY 文件大小，亚洲龙按主壳二进制几何载荷估计，每个顶点 12 B，每个三角面 13 B，不含文件头。四图和纠错数据已计入对应实包。不同模型的压缩比不能直接排名。</p></details>
-<details><summary>样本来源和研究边界</summary><p>犰狳与 Lucy 来自 Stanford University Computer Graphics Laboratory，亚洲龙由 XYZ RGB Inc. 提供，均收录于 <a href="https://graphics.stanford.edu/data/3Dscanrep/">Stanford 3D Scanning Repository</a>。仅作非商业研究展示。Lucy 原件含开边，亚洲龙取最大闭合主壳。浮雕三叶结为本项目在冻结参数后构造的程序样本。候选 Happy Buddha 有 242 个零面积面，未进入压缩测试。</p><p>本页汇总 WhiteMesh3D 的 M007–M017 和 M025–M026 实测。<a href="./wukong/">M027 悟空实验</a>单独展示，几何参照来自 Ultra3D 作者公开样例。第三件独立真实扫描盲测、原生 1536³ 全级联与人工盲评仍待完成。</p></details>
+<details><summary>样本来源和研究边界</summary><p>犰狳与 Lucy 来自 Stanford University Computer Graphics Laboratory，亚洲龙由 XYZ RGB Inc. 提供，均收录于 <a href="https://graphics.stanford.edu/data/3Dscanrep/">Stanford 3D Scanning Repository</a>。仅作非商业研究展示。Lucy 原件含开边，亚洲龙取最大闭合主壳。浮雕三叶结为本项目在冻结参数后构造的程序样本。候选 Happy Buddha 有 242 个零面积面，未进入压缩测试。</p><p>本页汇总 WhiteMesh3D 的 M007–M017 和 M025–M027 实测。悟空使用 Ultra3D 作者公开样例作为几何参照，另保留<a href="./wukong/">双栏独立页</a>。第三件独立真实扫描盲测、原生 1536³ 全级联与人工盲评仍待完成。</p></details>
 </section>
 <footer>Mesh Atlas · WhiteMesh3D · 2026.12.25 <a href="#top">返回顶部</a></footer>
 </main>
