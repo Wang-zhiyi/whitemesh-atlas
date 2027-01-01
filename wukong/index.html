@@ -30,10 +30,15 @@ article{min-width:0}figure img{object-fit:contain}.table{overscroll-behavior-x:c
 .m28scroll{overflow-x:auto;overscroll-behavior-x:contain}#m032 h2{margin-top:24px}
 </style>
 <main>
-<header><a class="home" href="../">← Mesh Atlas</a><small>白模压缩　/　M027 · M028 · M032 · M033</small><a href="#numbers">实测数据 ↓</a></header>
+<header><a class="home" href="../">← Mesh Atlas</a><small>白模压缩　/　M027 · M028 · M032 · M033 · M034</small><a href="#numbers">实测数据 ↓</a></header>
 <h1>悟空的毛发和甲片，压缩后还在吗？</h1>
-<p id="lead">M033 用同一张正面图，对比关闭 DDCM、仅初始网格选噪和全阶段选噪。拖动任一模型同步旋转，切换正背面可查看完整网格渲染。</p>
+<p id="lead">M034 两端从同一粗网格重画正面图，不传图片。选「头冠与毛发」或「肩甲」查看完整网格，切换到「旋转 3D」对照轮廓。</p>
 <div class="jump" aria-label="对照预设">
+<button data-pair="wu-m034-rough,wu-m034-turbo" data-rotate>粗网格 / 两级选噪</button>
+<button data-pair="wu-source,wu-m034-rough" data-rotate>原件 / 粗网格</button>
+<button data-pair="wu-source,wu-m034-turbo" data-rotate>原件 / 两级选噪</button>
+<button data-pair="wu-m034-random,wu-m034-turbo" data-rotate>随机 / 两级选噪</button>
+<button data-pair="wu-m034-draco,wu-m034-turbo" data-rotate>Draco / 两级选噪</button>
 <button data-pair="wu-m033-off,wu-m033-initial" data-rotate>关闭 / 仅初始</button>
 <button data-pair="wu-m033-initial,wu-m033-all" data-rotate>仅初始 / 全阶段</button>
 <button data-pair="wu-m033-off,wu-m033-all" data-rotate>关闭 / 全阶段</button>
@@ -45,6 +50,10 @@ article{min-width:0}figure img{object-fit:contain}.table{overscroll-behavior-x:c
 <div class="bar"><nav id="tabs"></nav><nav><select hidden id="shade"><option>柔光</option><option>面片</option><option>法线</option><option>线框</option></select><button id="minus">−</button><button id="plus">＋</button><button id="reset">复位</button><button id="swap">左右互换</button></nav></div>
 <div class="pair" id="pair"></div>
 <div class="note" id="hint"></div>
+<section id="m034" class="m28block"><h2>M034　形状相近，细节也一样吗？</h2>
+<p>看眉骨上方的发束和肩甲的卷纹。粗网格保住了姿态，但丢失了精细起伏。生成结果里的纹路需要逐处与原件比对。整体 RMS 只概括表面距离。</p>
+<p>两端从 5 万面粗网格渲染正面图。选噪组传粗网格 99,806 B、两级索引与符号 29,131 B 和包头 17 B，合计 128,954 B。两级选噪使 RMS 从随机组的 0.16317% 降至 0.07506%，粗网格直出为 0.04534%。单件单组种子，未传图片与残差。</p>
+<p><a href="../?model=4&amp;group=8#deck">四栏同步旋转 ↗</a>　<a href="../#m034">完整网格特写与流程 ↗</a>　<a download href="m034.csv">M034 实测 CSV ↓</a></p></section>
 <section id="m033" class="m28block"><h2>M033　背甲还原了吗？</h2>
 <p>同一张正面图、同一注噪日程下，关闭 DDCM 时几何 RMS 为 7.81029%。仅初始网格选噪降至 6.85984%，全阶段选噪为 6.93939%。后两级多用 17,763 B，仍未找回原件的背甲结构。这里只测了悟空的一个种子配置。</p>
 <p>共享图时三组分别传 19、2,455、20,218 B。关闭组选噪索引为零，只计包头。若需传图，另加 521,017 B。「旧流程关 / 开」仅切换 M032 的细级选噪，初始和粗级沿用原生生成。<a href="../?model=4&amp;group=6#bench">四栏旋转 ↗</a>　<a href="../#m033">逐级误差和量化诊断 ↗</a></p></section>
@@ -54,7 +63,7 @@ article{min-width:0}figure img{object-fit:contain}.table{overscroll-behavior-x:c
 <section class="m28block"><h2>V3　两种选码与残差</h2><p>此处展示补洞前的白模。M028 两种方法都接收一张背面图和 5 万面粗网格。只传粗网格用 99,806 B，RMS 为 0.045341%。加残差降低了误差，但表面超出稀疏网格的覆盖范围，留下大量开边。开边按边数统计，不能当成洞数。<a href="../#v3">返回四件白模实测表 ↗</a></p><div class="m28scroll"><table><thead><tr><th>方案</th><th>整包 B</th><th>索引 B</th><th>残差 B</th><th>RMS %</th><th>P99 %</th><th>原始开边</th><th>补洞后开边</th><th>原始非流形边</th></tr></thead><tbody><tr><th>Turbo-DDCM</th><td>642,519</td><td>20,196</td><td>0</td><td>0.128963</td><td>0.456800</td><td>2,709</td><td>0</td><td>0</td></tr><tr><th>DS-DDCM</th><td>642,453</td><td>20,130</td><td>0</td><td>0.112744</td><td>0.397098</td><td>1,825</td><td>0</td><td>0</td></tr><tr><th>Turbo + 残差</th><td>18,443,992</td><td>20,196</td><td>17,801,461</td><td>0.034272</td><td>0.254775</td><td>153,193</td><td>0</td><td>0</td></tr><tr><th>DS + 残差</th><td>18,053,668</td><td>20,130</td><td>17,411,203</td><td>0.034273</td><td>0.254797</td><td>153,213</td><td>0</td><td>0</td></tr></tbody></table></div></section><h2 id="numbers">01 &nbsp; 同一件悟空，逐步加回信息</h2>
 <p>点方法名切换右侧模型。RMS 和 P99 按原件包围盒对角线归一化，越小越好。边界边记录只连一个三角面的边，非流形边在这里统计连接超过两个面的边。两者都为零也不能排除顶点粘连或自交。</p>
 <div class="table"><table><thead><tr><th>解码方案</th><th>整包 B</th><th>原件 / 整包</th><th>扣图像块 B</th><th>RMS %</th><th>P99 %</th><th>法线相似度</th><th>边界边</th><th>非流形边</th><th>三角面</th></tr></thead><tbody id="scores"></tbody></table></div>
-<p class="note">M033 计入 19 B 包头，关闭选噪只传包头和条件图。M032 的 V3 整包列按 PNG 和索引相加，扣图后只剩选噪码流。M028 的 V3 行扣图后仍含简化网格。原件 GLB 为 31,082,448 B。扣掉四张条件图组成的整个条件块仅用于分析，四视角解码仍需该块。直编直接存 VAE 潜变量和稀疏坐标，无需图像或 DDCM。两条路线都要共享模型权重。VAE 往返没有单独封包。</p>
+<p class="note">M034 使用本地渲染的条件图，整包不含图像字节。M033 计入 19 B 包头，关闭选噪只传包头和条件图。M032 的 V3 整包列按 PNG 和索引相加，扣图后只剩选噪码流。M028 的 V3 行扣图后仍含简化网格。原件 GLB 为 31,082,448 B。扣掉四张条件图组成的整个条件块仅用于分析，四视角解码仍需该块。直编直接存 VAE 潜变量和稀疏坐标，无需图像或 DDCM。两条路线都要共享模型权重。VAE 往返没有单独封包。</p>
 <h2>02 &nbsp; Ultra3D 公开样例能说明什么？</h2>
 <div class="explain"><canvas id="overlay" width="742" height="742"></canvas><div><small>025 &nbsp; / &nbsp; FRONT PROJECTION</small>
 <h2 style="margin-top:6px">正面轮廓交并比 81.49%</h2>
@@ -70,8 +79,8 @@ article{min-width:0}figure img{object-fit:contain}.table{overscroll-behavior-x:c
 <p>只把 8 位残差的无损编码从 zlib 换为 rANS，四份旧包均可逐字节还原。悟空省 3,645 B，四件整包均节省不到 1%。</p><h2>04 &nbsp; 复核数据</h2>
 <p>每个方案都与 Ultra3D 作者公开的 025 号原件比较。每次沿两个方向各按表面积采样 10 万点，计算点到对面三角形的距离。P99 取两个方向的较大值，表中报告三次采样的中位数。原件自身有 379 条非流形边和 204 个零面积面。</p>
 <p>本次只在悟空上测了直编加纠错。单个样本不足以证明两条路线等效。M027 未做等字节对比。M028 的 Draco 字节上限对照见综合页。</p>
-<nav class="downloads" aria-label="下载实测数据"><a download href="../v3/results.csv">M028 全部结果 CSV ↓</a><a download href="wukong.csv">M027 整模测量 CSV ↓</a><a download href="cost.csv">四件码包明细 CSV ↓</a><a download href="lossless.csv">无损编码 CSV ↓</a></nav>
-<footer><span>WhiteMesh3D　·　M3D-033　·　2027-01-01</span><a href="../">返回 Mesh Atlas</a></footer>
+<nav class="downloads" aria-label="下载实测数据"><a download href="m034.csv">M034 粗网格对照 CSV ↓</a><a download href="../v3/results.csv">M028 全部结果 CSV ↓</a><a download href="wukong.csv">M027 整模测量 CSV ↓</a><a download href="cost.csv">四件码包明细 CSV ↓</a><a download href="lossless.csv">无损编码 CSV ↓</a></nav>
+<footer><span>WhiteMesh3D　·　M3D-034　·　2027-01-01</span><a href="../">返回 Mesh Atlas</a></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -213,6 +222,8 @@ Object.assign(rows,{"wu-m032-raw":{"tag":"wu-m032-raw","name":"M032 · V3 + Turb
 Object.assign(views,{"wu-m032-raw":{"bin":"v/wu-m032-raw.bin","head":"v/wu-m032-raw-head.webp","armor":"v/wu-m032-raw-armor.webp","180":"v/wu-m032-raw-180.webp","0":"v/wu-m032-raw-0.webp","45":"v/wu-m032-raw-45.webp"},"wu-m032-draco":{"bin":"v/wu-m032-draco.bin","head":"v/wu-m032-draco-head.webp","armor":"v/wu-m032-draco-armor.webp","180":"v/wu-m032-draco-180.webp","0":"v/wu-m032-draco-0.webp","45":"v/wu-m032-draco-45.webp"},"wu-m032-full":{"bin":"v/wu-m032-full.bin","head":"v/wu-m032-full-head.webp","armor":"v/wu-m032-full-armor.webp","180":"v/wu-m032-full-180.webp","0":"v/wu-m032-full-0.webp","45":"v/wu-m032-full-45.webp"}});
 Object.assign(rows,{"wu-m033-off":{"tag":"wu-m033-off","name":"M033 · 关闭 DDCM","total":521036,"image":521017,"rms":7.810291572502499,"p99":31.768430165951667,"normal":0.520869844389316,"faces":5265185,"boundary":477,"nonmanifold_edges":0},"wu-m033-initial":{"tag":"wu-m033-initial","name":"M033 · 仅初始网格选噪","total":523472,"image":521017,"rms":6.859844573717457,"p99":30.42533138423335,"normal":0.5101062336843878,"faces":4833291,"boundary":501,"nonmanifold_edges":0},"wu-m033-coarse":{"tag":"wu-m033-coarse","name":"M033 · 初始＋粗级选噪","total":527025,"image":521017,"rms":6.893775957188291,"p99":30.378887845810077,"normal":0.5168237230186383,"faces":4918837,"boundary":439,"nonmanifold_edges":0},"wu-m033-all":{"tag":"wu-m033-all","name":"M033 · 全阶段选噪","total":541235,"image":521017,"rms":6.939387632887573,"p99":30.438582523253142,"normal":0.5174717520354472,"faces":5183011,"boundary":1181,"nonmanifold_edges":0},"wu-m033-native":{"tag":"wu-m033-native","name":"M033 · 旧流程关闭选噪","total":521036,"image":521017,"rms":7.033601066324868,"p99":30.90888774103341,"normal":0.5361683551713541,"faces":5988852,"boundary":570,"nonmanifold_edges":0}});
 Object.assign(views,{"wu-m033-off":{"bin":"v/wu-m033-off.bin","head":"v/wu-m033-off-head.webp","armor":"v/wu-m033-off-armor.webp","180":"v/wu-m033-off-180.webp","0":"v/wu-m033-off-0.webp","45":"v/wu-m033-off-45.webp"},"wu-m033-initial":{"bin":"v/wu-m033-initial.bin","head":"v/wu-m033-initial-head.webp","armor":"v/wu-m033-initial-armor.webp","180":"v/wu-m033-initial-180.webp","0":"v/wu-m033-initial-0.webp","45":"v/wu-m033-initial-45.webp"},"wu-m033-coarse":{"bin":"v/wu-m033-coarse.bin","head":"v/wu-m033-coarse-head.webp","armor":"v/wu-m033-coarse-armor.webp","180":"v/wu-m033-coarse-180.webp","0":"v/wu-m033-coarse-0.webp","45":"v/wu-m033-coarse-45.webp"},"wu-m033-all":{"bin":"v/wu-m033-all.bin","head":"v/wu-m033-all-head.webp","armor":"v/wu-m033-all-armor.webp","180":"v/wu-m033-all-180.webp","0":"v/wu-m033-all-0.webp","45":"v/wu-m033-all-45.webp"},"wu-m033-native":{"bin":"v/wu-m033-native.bin","head":"v/wu-m033-native-head.webp","armor":"v/wu-m033-native-armor.webp","180":"v/wu-m033-native-180.webp","0":"v/wu-m033-native-0.webp","45":"v/wu-m033-native-45.webp"}});
+Object.assign(rows,{"wu-m034-rough":{"tag":"wu-m034-rough","name":"M034 · 粗网格直出","total":99806,"image":0,"rms":0.04534105663638329,"p99":0.1483177209297387,"normal":0.9185381834277448,"faces":50000,"boundary":976,"nonmanifold_edges":0},"wu-m034-random":{"tag":"wu-m034-random","name":"M034 · V3 · 随机噪声","total":99823,"image":0,"rms":0.1631731142885114,"p99":0.5511988063575447,"normal":0.8387731135808175,"faces":7851933,"boundary":435,"nonmanifold_edges":0},"wu-m034-turbo":{"tag":"wu-m034-turbo","name":"M034 · V3 · 两级选噪","total":128954,"image":0,"rms":0.07505652841339701,"p99":0.2549822879517405,"normal":0.9041148202672188,"faces":7956855,"boundary":1499,"nonmanifold_edges":0},"wu-m034-draco":{"tag":"wu-m034-draco","name":"M034 · 减面 + Draco","total":113914,"image":0,"rms":0.042583454420904984,"p99":0.14267281726560743,"normal":0.9222769099877974,"faces":57938,"boundary":1024,"nonmanifold_edges":0}});
+Object.assign(views,{"wu-m034-rough":{"bin":"v/wu-m034-rough.bin","head":"v/wu-m034-rough-head.webp","armor":"v/wu-m034-rough-armor.webp","180":"v/wu-m034-rough-180.webp","0":"v/wu-m034-rough-0.webp","45":"v/wu-m034-rough-45.webp"},"wu-m034-random":{"bin":"v/wu-m034-random.bin","head":"v/wu-m034-random-head.webp","armor":"v/wu-m034-random-armor.webp","180":"v/wu-m034-random-180.webp","0":"v/wu-m034-random-0.webp","45":"v/wu-m034-random-45.webp"},"wu-m034-turbo":{"bin":"v/wu-m034-turbo.bin","head":"v/wu-m034-turbo-head.webp","armor":"v/wu-m034-turbo-armor.webp","180":"v/wu-m034-turbo-180.webp","0":"v/wu-m034-turbo-0.webp","45":"v/wu-m034-turbo-45.webp"},"wu-m034-draco":{"bin":"v/wu-m034-draco.bin","head":"v/wu-m034-draco-head.webp","armor":"v/wu-m034-draco-armor.webp","180":"v/wu-m034-draco-180.webp","0":"v/wu-m034-draco-0.webp","45":"v/wu-m034-draco-45.webp"}});
 const fmt=n=>n==null?'—':n.toLocaleString('en-US'),pct=n=>n==null?'—':n.toFixed(6);
 const slots=[0,1].map(i=>{
  let el=document.createElement('article');el.innerHTML='<div class="bar"><b>'+(i?'B':'A')+'</b><select aria-label="模型'+(i+1)+'"></select></div><figure><img alt="整模渲染"><canvas hidden></canvas></figure><div class="metrics"></div>';$('pair').append(el);
@@ -227,7 +238,7 @@ for(let i=0;i<2;i++){
  let k=params.get(i?'b':'a');if(Object.hasOwn(rows,k))slots[i].sel.value=k
 }
 for(const btn of presets)btn.onclick=()=>{
- const pair=btn.dataset.pair.split(',');slots.forEach((slot,i)=>slot.sel.value=pair[i]);if(btn.dataset.rotate!==undefined)change('spin');else show()
+ const pair=btn.dataset.pair.split(',');slots.forEach((slot,i)=>slot.sel.value=pair[i]);if(btn.dataset.pair.includes('wu-m034-'))show();else if(btn.dataset.rotate!==undefined)change('spin');else show()
 };
 function change(k){mode=k;reset();show()}
 for(let [k,v] of [['180','正面'],['head','头冠与毛发'],['armor','肩甲'],['45','斜侧'],['0','背面'],['spin','旋转 3D']]){

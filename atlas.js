@@ -73,7 +73,25 @@ const m33Panel=wuPanels.length;
 const m33Keys=tags=>tags.map(tag=>'wukong/v/wu-'+tag);
 wuPanels.push(['M033 选噪对照',m33Keys(['source','m033-off','m033-initial','m033-all']),'M033','仅初始网格选噪的 RMS 最低','从背面比较肩甲、金箍棒和底座。关闭 DDCM 仍加随机噪声，19 B 全为包头。三组都用同一张正面图。']);
 wuPanels.push(['逐级选噪',m33Keys(['m033-off','m033-initial','m033-coarse','m033-all']),'M033','加上粗级与细级，多传 17,763 B','固定已选的前段编号，依次打开下一阶段。仅初始网格选噪的 RMS 为 6.85984%，全阶段为 6.93939%。']);
+const m34Data={"wukong/v/wu-m034-rough":[["粗网格直出","5 万面 · Draco"],[99806,0.04534105663638329,0.1483177209297387,50000,976,0]],"wukong/v/wu-m034-random":[["V3 · 随机噪声","粗网格 + 17 B 包头"],[99823,0.1631731142885114,0.5511988063575447,7851933,435,0]],"wukong/v/wu-m034-turbo":[["V3 · 两级选噪","Turbo-DDCM · 无残差"],[128954,0.07505652841339701,0.2549822879517405,7956855,1499,0]],"wukong/v/wu-m034-draco":[["减面 + Draco","上限 128,954 B"],[113914,0.042583454420904984,0.14267281726560743,57938,1024,0]]};
+Object.assign(wuData,m34Data);
+for(const [k,[label]] of Object.entries(m34Data))names[k]=label;
+const m34Panel=wuPanels.length;
+wuPanels.push(['M034 粗网格',m33Keys(['source','m034-rough','m034-random','m034-turbo']),'M034','粗网格保住了轮廓，发束与甲纹明显变钝','两端从粗网格重画正面图。选噪组 RMS 比随机组低 54%，仍高于粗网格直出。请对照完整网格的局部特写判断细节。']);
+wuPanels.push(['M034 与 Draco',m33Keys(['source','m034-rough','m034-draco','m034-turbo']),'M034','相同字节上限下，Draco 的整体 RMS 更低','两级选噪用 128,954 B，减面加 Draco 用 113,914 B。旋转看轮廓，完整网格特写看纹饰。']);
 const wuAngles=[['head','头冠与毛发'],['armor','肩甲'],['180','正面'],['45','斜侧'],['0','背面']];
+function render34(angle){
+ const [key,caption]=wuAngles[angle];
+ tabs('m34angles',wuAngles.map(x=>x[1]),angle,i=>{
+   q.set('detail34',wuAngles[i][0]);syncUrl();render34(i);
+ });
+ for(const card of $('m34cards').children){
+   const url='./wukong/v/'+card.dataset.model+'-'+key+'.webp';
+   const img=card.querySelector('img');
+   card.href=url;img.src=url;img.alt=card.querySelector('b').textContent+' · '+caption;
+ }
+ $('m34pair').href='./wukong/?a=wu-m034-rough&b=wu-m034-turbo&view='+key+'#tabs';
+}
 function renderWu(panel,angle){
  const [label,keys]=wuPanels[panel], [key,view]=wuAngles[angle];
  tabs('wuPanels',wuPanels.map(x=>x[0]),panel,i=>{openGroup(wuIndex,i)});
@@ -106,10 +124,11 @@ let yaw=0,pitch=0,zoom=1,pan=[0,0],claw=false,spin=false,solo=-1,epoch=0,stats,f
 let q=new URLSearchParams(location.search),model=+q.get('model')||0,group=q.has('group')?(+q.get('group')||0):(finalGroups[model]??0);
 if(!models[model])model=0;if(q.get('v3')==='1'&&model!==1){group=models[model][2].findIndex(g=>g[2]==='M028');q.delete('v3')}if(!models[model][2][group])group=0;
 claw=model===0&&group===2&&q.get("hand")==="1";
+render34(Math.max(0,wuAngles.findIndex(v=>v[0]===q.get('detail34'))));
 const cells=[],cache=new Map();
 function draw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;for(const c of cells)if(c.ready&&!c.el.hidden)c.device.draw()})}
 function setSpin(b){if(b===spin)return;spin=b;$('spin').setAttribute('aria-pressed',b);$('spin').lastElementChild.textContent=b?'暂停旋转':'自动旋转';if(b){let t=performance.now();requestAnimationFrame(function tick(n){if(!spin)return;yaw+=Math.min(75,n-t)*.00055;t=n;draw();requestAnimationFrame(tick)})}}
-function reset(){setSpin(false);pan=[0,0];zoom=1;const back=model===wuIndex&&group>=m33Panel;yaw=model===wuIndex&&!back?Math.PI:0;pitch=0;$('view').selectedIndex=back?1:0;draw()}
+function reset(){setSpin(false);pan=[0,0];zoom=1;const back=model===wuIndex&&group>=m33Panel&&group<m34Panel;yaw=model===wuIndex&&!back?Math.PI:0;pitch=0;$('view').selectedIndex=back?1:0;draw()}
 function scale(s){zoom=Math.min(12,Math.max(.5,zoom*s));draw()}
 function focus(i){solo=i;$('deck').classList.toggle('focus',solo>=0);cells.forEach((c,j)=>{c.el.hidden=solo>=0&&j!==solo;c.btn.title=solo<0?'单独查看':'返回四栏';c.btn.setAttribute('aria-label',c.btn.title);c.btn.innerHTML=solo<0?'<svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>':'返回四栏'});draw()}
 function cell(i){
@@ -137,10 +156,11 @@ async function show(){
  const family=[finalGroups,fieldGroups,vaeGroups].find(g=>g[model]===group);
  const vaeMode=!!family;
  const isWu=model===wuIndex;
- if(isWu||!$('wuGallery').innerHTML)renderWu(isWu?group:0,Math.max(0,wuAngles.findIndex(x=>x[0]===(q.get('wuView')||(isWu&&group>=m33Panel?'0':'head')))));
+ if(isWu||!$('wuGallery').innerHTML)renderWu(isWu?group:0,Math.max(0,wuAngles.findIndex(x=>x[0]===(q.get('wuView')||(isWu&&group>=m33Panel&&group<m34Panel?'0':'head')))));
  $('wuJump').hidden=!isWu;
  const direct=isWu&&group===m32Panel;
  const stageStudy=isWu&&group>=m33Panel;
+ const meshStudy=isWu&&group>=m34Panel;
  $('deck').classList.toggle('m33',stageStudy);
  $('more33').onclick=()=>{
    const expanded=$('deck').classList.toggle('expanded');
@@ -152,7 +172,12 @@ async function show(){
  cells.forEach((c,i)=>c.el.classList.toggle('accent',i===(direct?1:3)));
  $('wuJump').href=direct?'./wukong/?a=wu-source&b=wu-m032-raw&view=spin':'#wukong';
  $('wuJump').textContent=direct?'原件与 V3 双栏旋转 ↗':'查看悟空全模细节与数据 ↓';
- if(stageStudy){
+ if(meshStudy){
+   $('bench').querySelector('h1').textContent='悟空 · 从粗网格到两级选噪';
+   $('bench').querySelector('.intro p').textContent='拖动同步旋转看轮廓。毛发、五官和肩甲请看下方的完整网格特写。';
+   $('wuJump').href='#m034';
+   $('wuJump').textContent='放大看毛发与肩甲 ↓';
+ }else if(stageStudy){
    $('wuJump').href='./wukong/?a=wu-m033-initial&b=wu-m033-all&view=spin#tabs';
    $('wuJump').textContent='初始与全阶段双栏旋转 ↗';
  }
@@ -200,4 +225,7 @@ window.addEventListener('resize',draw);window.addEventListener('keydown',e=>{if(
 const ready=Promise.all(['./metrics.json','./lab/data.json'].map(path=>fetch(path).then(r=>r.json()))).then(([data,lab])=>{stats={...data,...lab.stats};for(const [k,[,measure]] of Object.entries(wuData))stats[k]=measure;for(const key of Object.keys(VAE_REPORT.rows))stats[key]=[];initStudy(lab);renderVae(vaeGroups[model]==null?0:model);for(let i=0;i<4;i++)cells.push(cell(i));return show()}).catch(()=>{$('detail').textContent='初始化失败，请刷新或换用新版浏览器。'});
 if(location.hash==='#deck')ready.then(()=>{
  if(model===wuIndex&&group>=m33Panel)requestAnimationFrame(()=>$('deck').scrollIntoView({behavior:'instant',block:'start'}));
+});
+if(location.hash==='#m034')ready.then(()=>{
+ if(location.hash==='#m034')requestAnimationFrame(()=>$('m034').scrollIntoView({behavior:'instant',block:'start'}));
 });
