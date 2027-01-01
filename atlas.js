@@ -66,6 +66,13 @@ Object.assign(wuData,m32Data);
 for(const [k,[label]] of Object.entries(m32Data))names[k]=label;
 const m32Panel=wuPanels.length;
 wuPanels.push(['不传粗网格',['wukong/v/wu-source',...Object.keys(m32Data)],'M032','正面五官清晰，背面几何仍有偏差','V3 共享正面图时传 14,616 B，连图共 535,633 B。两栏 Draco 分别按这两个上限编码。转到背面看棍子、手臂和底座。']);
+const m33Data={"wukong/v/wu-m033-off":[["关闭 DDCM","各级随机噪声"],[19,7.810291572502499,31.768430165951667,5265185,477,0]],"wukong/v/wu-m033-initial":[["仅初始网格选噪","VecShape · 48 次"],[2455,6.859844573717457,30.42533138423335,4833291,501,0]],"wukong/v/wu-m033-coarse":[["初始＋粗级选噪","再加 V3 粗级 · 14 次"],[6008,6.893775957188291,30.378887845810077,4918837,439,0]],"wukong/v/wu-m033-all":[["全阶段选噪","初始、粗级、细级"],[20218,6.939387632887573,30.438582523253142,5183011,1181,0]],"wukong/v/wu-m033-native":[["旧流程关闭选噪","M032 · 仅细级随机"],[19,7.033601066324868,30.90888774103341,5988852,570,0]]};
+Object.assign(wuData,m33Data);
+for(const [k,[label]] of Object.entries(m33Data))names[k]=label;
+const m33Panel=wuPanels.length;
+const m33Keys=tags=>tags.map(tag=>'wukong/v/wu-'+tag);
+wuPanels.push(['M033 选噪对照',m33Keys(['source','m033-off','m033-initial','m033-all']),'M033','仅初始网格选噪的 RMS 最低','从背面比较肩甲、金箍棒和底座。关闭 DDCM 仍加随机噪声，19 B 全为包头。三组都用同一张正面图。']);
+wuPanels.push(['逐级选噪',m33Keys(['m033-off','m033-initial','m033-coarse','m033-all']),'M033','加上粗级与细级，多传 17,763 B','固定已选的前段编号，依次打开下一阶段。仅初始网格选噪的 RMS 为 6.85984%，全阶段为 6.93939%。']);
 const wuAngles=[['head','头冠与毛发'],['armor','肩甲'],['180','正面'],['45','斜侧'],['0','背面']];
 function renderWu(panel,angle){
  const [label,keys]=wuPanels[panel], [key,view]=wuAngles[angle];
@@ -83,7 +90,7 @@ function renderWu(panel,angle){
  $('wuPair').textContent=panel===m32Panel?'原件与 V3 同步放大 ↗':'后两栏同步放大 ↗';
  $('wuGallery').innerHTML=keys.map(k=>{
     const src='./'+k+'-'+key+'.webp', name=names[k][0], [bytes,rms]=wuData[k][1];
-    return '<a href="'+src+'" target="_blank" rel="noopener"><b>'+name+'</b><img loading="lazy" alt="'+name+' · '+view+'" width="1024" height="1024" src="'+src+'"><span>'+(k==='wukong/v/wu-m032-raw'?'共享图 14,616 B':bytes?fmt(bytes)+' B':'参考网格')+' · RMS '+pct(rms)+'</span></a>'
+    return '<a href="'+src+'" target="_blank" rel="noopener"><b>'+name+'</b><img loading="lazy" alt="'+name+' · '+view+'" width="1024" height="1024" src="'+src+'"><span>'+(k==='wukong/v/wu-m032-raw'?'共享图 14,616 B':Object.hasOwn(m33Data,k)?'共享图 '+fmt(bytes)+' B':bytes?fmt(bytes)+' B':'参考网格')+' · RMS '+pct(rms)+'</span></a>'
  }).join('');
  $('wuFinding').textContent=wuPanels[panel][3]+'。'+wuPanels[panel][4];
 }
@@ -102,7 +109,7 @@ claw=model===0&&group===2&&q.get("hand")==="1";
 const cells=[],cache=new Map();
 function draw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;for(const c of cells)if(c.ready&&!c.el.hidden)c.device.draw()})}
 function setSpin(b){if(b===spin)return;spin=b;$('spin').setAttribute('aria-pressed',b);$('spin').lastElementChild.textContent=b?'暂停旋转':'自动旋转';if(b){let t=performance.now();requestAnimationFrame(function tick(n){if(!spin)return;yaw+=Math.min(75,n-t)*.00055;t=n;draw();requestAnimationFrame(tick)})}}
-function reset(){setSpin(false);pan=[0,0];zoom=1;yaw=model===wuIndex?Math.PI:0;pitch=0;$('view').selectedIndex=0;draw()}
+function reset(){setSpin(false);pan=[0,0];zoom=1;const back=model===wuIndex&&group>=m33Panel;yaw=model===wuIndex&&!back?Math.PI:0;pitch=0;$('view').selectedIndex=back?1:0;draw()}
 function scale(s){zoom=Math.min(12,Math.max(.5,zoom*s));draw()}
 function focus(i){solo=i;$('deck').classList.toggle('focus',solo>=0);cells.forEach((c,j)=>{c.el.hidden=solo>=0&&j!==solo;c.btn.title=solo<0?'单独查看':'返回四栏';c.btn.setAttribute('aria-label',c.btn.title);c.btn.innerHTML=solo<0?'<svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>':'返回四栏'});draw()}
 function cell(i){
@@ -130,12 +137,25 @@ async function show(){
  const family=[finalGroups,fieldGroups,vaeGroups].find(g=>g[model]===group);
  const vaeMode=!!family;
  const isWu=model===wuIndex;
- if(isWu||!$('wuGallery').innerHTML)renderWu(isWu?group:0,Math.max(0,wuAngles.findIndex(x=>x[0]===q.get('wuView'))));
+ if(isWu||!$('wuGallery').innerHTML)renderWu(isWu?group:0,Math.max(0,wuAngles.findIndex(x=>x[0]===(q.get('wuView')||(isWu&&group>=m33Panel?'0':'head')))));
  $('wuJump').hidden=!isWu;
  const direct=isWu&&group===m32Panel;
+ const stageStudy=isWu&&group>=m33Panel;
+ $('deck').classList.toggle('m33',stageStudy);
+ $('more33').onclick=()=>{
+   const expanded=$('deck').classList.toggle('expanded');
+   $('more33').setAttribute('aria-expanded',expanded);
+   $('more33').textContent=expanded?'收起更多指标 ↑':'展开全部指标 ↓';
+ };
+ $('bench').querySelector('h1').textContent=stageStudy?'悟空 · DDCM 选噪对比':'三维白模压缩对比';
+ $('bench').querySelector('.intro p').textContent=stageStudy?'拖动任一模型同步旋转。先看背甲和棍子，再切到正面。':'旋转任一模型，观察四栏的轮廓、表面细节与开边。';
  cells.forEach((c,i)=>c.el.classList.toggle('accent',i===(direct?1:3)));
  $('wuJump').href=direct?'./wukong/?a=wu-source&b=wu-m032-raw&view=spin':'#wukong';
  $('wuJump').textContent=direct?'原件与 V3 双栏旋转 ↗':'查看悟空全模细节与数据 ↓';
+ if(stageStudy){
+   $('wuJump').href='./wukong/?a=wu-m033-initial&b=wu-m033-all&view=spin#tabs';
+   $('wuJump').textContent='初始与全阶段双栏旋转 ↗';
+ }
  tabs('models',models.map(m=>m[0]),model,i=>openGroup(i,vaeMode?(family[i]??0):(i===0?2:0)));
  renderVae(vaeGroups[model]!=null?model:0,family||finalGroups);
  const primary=[finalGroups[model],fieldGroups[model],vaeGroups[model]].filter(i=>i!==undefined);
@@ -155,8 +175,8 @@ async function show(){
  f('h3').textContent=names[k][0];f('small').textContent=names[k][1];c.canvas.setAttribute('aria-label',names[k].join(' ')+'，用方向键旋转');
  const values=[b?fmt(b)+' B':'—',b?(model===2?'≈ ':'')+(size/b).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'×':'—',pct(a),pct(v),fmt(n),fmt(e),fmt(h)];
  if(isWu||v3Data[k]){
-   const shared=k==='wukong/v/wu-m032-raw';
-   if(shared)values[1]='535,633 B';
+   const shared=k==='wukong/v/wu-m032-raw'||Object.hasOwn(m33Data,k);
+   if(shared)values[1]=fmt(b+521017)+' B';
    f('.stats').innerHTML=[shared?'已有图':'实际码流',shared?'含图共':'压缩比','原件 RMS','双向 P99','全模面数','边界边','非流形边'].map((label,j)=>'<div class="row"><span>'+label+'</span><b>'+values[j]+'</b></div>').join('');
  }else if(vaeMode){
    const row=VAE_REPORT.rows[k];
@@ -178,3 +198,6 @@ $('plus').onclick=()=>scale(1.3);$('minus').onclick=()=>scale(1/1.3);
 $('share').onclick=async()=>{const url=location.href;try{await navigator.clipboard.writeText(url);$('share').lastElementChild.textContent='已复制';setTimeout(()=>$('share').lastElementChild.textContent='复制链接',1700)}catch{window.prompt('复制当前对比链接',url)}};
 window.addEventListener('resize',draw);window.addEventListener('keydown',e=>{if(e.key==='Escape')focus(-1)});
 const ready=Promise.all(['./metrics.json','./lab/data.json'].map(path=>fetch(path).then(r=>r.json()))).then(([data,lab])=>{stats={...data,...lab.stats};for(const [k,[,measure]] of Object.entries(wuData))stats[k]=measure;for(const key of Object.keys(VAE_REPORT.rows))stats[key]=[];initStudy(lab);renderVae(vaeGroups[model]==null?0:model);for(let i=0;i<4;i++)cells.push(cell(i));return show()}).catch(()=>{$('detail').textContent='初始化失败，请刷新或换用新版浏览器。'});
+if(location.hash==='#deck')ready.then(()=>{
+ if(model===wuIndex&&group>=m33Panel)requestAnimationFrame(()=>$('deck').scrollIntoView({behavior:'instant',block:'start'}));
+});
