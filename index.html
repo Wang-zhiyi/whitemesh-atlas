@@ -23,7 +23,8 @@
 </style><style>.m28scroll{overflow-x:auto;margin:14px 0}.m28scroll table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.m28scroll th,.m28scroll td{padding:10px 12px;text-align:right;border-bottom:1px solid #d4dee9}.m28scroll th:first-child{text-align:left}.m28scroll tbody tr:nth-child(n+3){background:#eff5ff}.m28links{display:flex;gap:10px 20px;flex-wrap:wrap;font-weight:600}.m28block{margin:22px 0}.m28block summary{cursor:pointer;font-weight:600}.m28block p{line-height:1.7}.m28block a{color:#235be4}</style></head>
 <body id="top">
 <header><div class="wrap bar"><a class="brand" href="#top"><svg width="35" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 1 34 10 34 26 18 35 2 26 2 10Z" fill="#235be4"/><path d="M2 10 18 18 34 10 18 1ZM2 10 10 22 18 18 26 22 34 10M2 26 10 22 18 35 26 22 34 26M18 1V35" stroke="white" stroke-width="1.3"/></svg>Mesh Atlas</a><nav><a href="#bench">模型对比</a><a href="#wukong">悟空实测</a><a href="#vae">VAE 横评</a><a href="#rate">压缩比</a><a href="#ablation">量化实验</a><a href="#water">水密性</a><a href="#results">六项验证</a><a href="#plan">下一步</a></nav><button id="share"><svg viewBox="0 0 24 24"><path d="M10 14l4-4m-6 1-2 2a4 4 0 1 0 5 6l3-3m-4-8 3-3a4 4 0 1 1 5 6l-2 2"/></svg><span>复制链接</span></button></div></header>
-<main class="wrap"><a class="latest-m027" href="#noise"><span class="issue">M030</span><span><strong>选噪能省多少？</strong><span class="desc">四件只有犰狳省下字节。切换白模，核对索引与校正的开销。</span></span><span class="jump-m027">看收支图 →</span></a>
+<main class="wrap"><a class="latest-m027" id="compare" href="./compare/"><span class="issue">方法对照</span><span><strong>从 DDCM 到三维白模</strong><span class="desc">两篇论文、一篇视频博客和四件白模实测。选噪更准，压缩就更好吗？</span></span><span class="jump-m027">看对照 →</span></a>
+<a class="latest-m027" href="#noise"><span class="issue">M030</span><span><strong>选噪能省多少？</strong><span class="desc">四件只有犰狳省下字节。切换白模，核对索引与校正的开销。</span></span><span class="jump-m027">看收支图 →</span></a>
 <a class="latest-m027" href="?model=4&amp;v3=1#bench"><span class="issue">M028</span><span><strong>V3 的两种选码与残差</strong><span class="desc">对照悟空、犰狳、亚洲龙和三叶结，分别统计补洞前后开边。</span></span><span class="jump-m027">四栏对照 →</span></a><a href="#v3">四件白模测量表与下载 ↓</a>
 <a class="latest-m027" href="?model=4&amp;group=0#bench"><span class="issue">M027</span><span><strong>悟空白模压缩</strong><span class="desc">同看原件、VAE、四图和直编。直编加纠错比四图完整包小 76.61%。</span></span><span class="jump-m027">四栏对照 →</span></a>
 <section id="bench">
@@ -71,6 +72,7 @@
     <p>两种方法都从同一粗网格重绘条件图，不传正面图。V3 粗级确定细格布局。L3 用细级预测场估计内外符号概率，另外编码表面端点的 3 位距离。两组的幅值数据逐字节一致，省下的全部来自符号码流。每件一个生成种子，模型和解码程序由双方共享。完全相同指两组校正后恢复同一份量化距离场，不代表无损恢复原件。</p>
   </details>
   <details><summary>为什么这和论文里的压缩收益不矛盾？</summary>
+    <p><a href="./compare/">对照 DDCM、DS-DDCM、视频博客与三维白模实测，查看三组对比图 →</a></p>
     <p>举个例子，网格上某个点的真实距离是 +0.10。预测从 +0.40 改善到 +0.11，两次都猜对了「正」。如果给「正」的概率也一样，编码这个符号花的比特就一样。当前 L3 又单独发送量化后的距离大小，所以即使几何预测更准，这个点也可能一位都没省。</p>
     <p><a href="https://arxiv.org/html/2502.01189v4#S5" target="_blank" rel="noopener">DDCM §5，式 (7) ↗</a> 用预测残差挑选噪声，基本方案传索引，允许重建有误差。<a href="https://arxiv.org/html/2611.19192v2#S7" target="_blank" rel="noopener">DS-DDCM §7，表 2 ↗</a> 对比图像质量相当时相对 Turbo-DDCM 的码率。这里比较的是固定随机与 DS，把两者再校正到同一个三维结果时要花多少字节。</p>
     <p>以 Kodak、30 步、相同 PSNR 为例，论文给出的平均码率降幅为 19.3%，基准是 Turbo-DDCM。本页是 V3 适配实验。<a href="https://arxiv.org/html/2611.19192v2#S6" target="_blank" rel="noopener">原文 §6 ↗</a> 用训练图像的平均需求分配比特，双方可预先算出。这里按单件分配并记录分配表，未选码的中间步仍用共享种子加噪。对结果的影响尚未单独测量。</p>

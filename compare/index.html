@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>选噪更准，压缩就更好吗？ · 从 DDCM 到三维白模 | Mesh Atlas</title>
+<meta name="description" content="两篇图像压缩论文、一篇视频博客与四件白模实测。对照码流、基线和指标，看看选噪改善几何后，文件为什么可能更大。">
+<meta property="og:title" content="选噪更准，压缩就更好吗？｜Mesh Atlas">
+<meta property="og:description" content="从 DDCM、DS-DDCM 到 H3 视频与 V3 白模。四件几何预测都改善，只有一件校正后净省字节。">
+<link rel="icon" href="../atlas.svg">
+<link rel="stylesheet" href="./compare.css">
+<script defer src="./compare.js"></script>
+</head>
+<body>
+<header><div class="wrap row"><a class="brand" href="../"><img src="../atlas.svg" alt="" width="32" height="32">Mesh Atlas</a>
+<nav><a href="../">综合页</a><a href="../#noise">选噪账单</a><button type="button" id="share">复制链接</button></nav></div></header>
+<main class="wrap">
+<div class="hero">
+  <div class="kicker">压缩研究笔记　/　图像 · 视频 · 三维几何</div>
+  <h1>选噪更准，压缩就更好吗？</h1>
+  <p>发送噪声索引能让生成结果更接近原件。能省下多少字节，还取决于必须还原哪些细节。我们用四件白模做了三组对照。</p>
+</div>
+<div class="numbers" aria-label="四件白模实测摘要">
+<a href="#predict"><span>校正前 · 对比固定随机</span><b>4 / 4</b>白模的几何误差下降 <i>↘</i></a>
+<a href="#cost"><span>相同量化重建 · 对比固定随机</span><b>1 / 4</b>白模的整包更小 <i>↘</i></a>
+<a href="#draco"><span>同一字节上限 · 对比 Draco</span><b>0 / 4</b>白模的几何误差更低 <i>↘</i></a>
+</div>
+<section>
+<h2><small>01</small> 四种方法，分别在比什么？</h2>
+<p class="lead">四种方法都用目标与预测的差来选噪。前三项允许有损重建，我们的 L3 还要求两组恢复同一份量化几何。</p>
+<div class="paper">
+<div class="head"><div>来源与对象</div><div>解码端需要什么</div><div>比较条件</div><div>主要结果</div></div>
+<article>
+<h3><span>图像 · 论文</span><a href="https://arxiv.org/html/2502.01189v4#S5">DDCM ↗</a><em>§5 · 式 (7) 和图 5</em></h3>
+<p>基础版每步从共享码本挑一个最贴近预测残差的方向，传索引。预测残差仅用于选择。</p>
+<p>与其他图像编码器比较每像素比特数、保真度和感知质量，允许有损重建。</p>
+<p>作者报告低码率下感知质量有优势。码率升高后，SD 自编码器的重建误差限制了精度。</p>
+</article>
+<article>
+<h3><span>图像 · 论文</span><a href="https://arxiv.org/html/2611.19192v2#S7">DS-DDCM ↗</a><em>§6–7 · 表 2</em></h3>
+<p>把预算优先给更需要修正的步骤，传分块码本索引。双方按训练集平均需求确定分配。</p>
+<p>同为 30 步，对比 Turbo-DDCM。在共同质量区间，按相同 PSNR 计算平均码率变化。</p>
+<p>Kodak 平均省 <strong>19.3%</strong>，DIV2K 省 <strong>23.0%</strong>。基准是另一种选噪算法。</p>
+</article>
+<article>
+<h3><span>视频 · 作者博客</span><a href="https://wenhaochai.com/blogs/ddcm-video.html">H3 + Turbo-DDCM ↗</a><em>MiniMax H3 · 图 4 · <a href="https://wenhaochai.com/exps/ddcm-codec.html">实验曲线 ↗</a></em></h3>
+<p>每步组合多个带正负号的噪声，传组合编号与正负号。假设双方已有文字描述，不计描述字节。</p>
+<p>四段 Blender 视频，两档分辨率。匹配 x264、x265、SVT-AV1 各自最低码率点的 LPIPS。</p>
+<p>在该设置下少用 <strong>88%–99%</strong> 的比特。高分辨率四段中，SVT-AV1 在其最低码率点的 PSNR 均更高。</p>
+</article>
+<article class="ours">
+<h3><span>三维 · 本项目实测</span>V3 + DS-DDCM<em>Direct3D-V3 · 适配版</em></h3>
+<p>传粗网格、选噪索引和包头。解码端重绘条件图。L3 另传内外符号与表面附近的 3 位距离幅值。</p>
+<p>M029 比同一字节上限下的 Draco。M030 再固定量化场，比 DS 和随机预测各花多少字节。</p>
+<p>M029 四件几何误差均高于 Draco。M030 仅犰狳净省，四件合计比固定随机<strong>多 0.49%</strong>。</p>
+</article>
+</div>
+<p class="note"><strong>为什么不能直接比较百分比？</strong> 表中 DS 论文的数字按像素保真度（PSNR）对齐，博客按感知距离（LPIPS）对齐，L3 则要求量化后的几何数据相同。博客开场的 5,116 B 只计噪声索引和正负号，演示素材也不同于四段评测片。</p>
+</section>
+<section id="tests">
+<h2><small>02</small> 用同一批白模，把三个问题分开</h2>
+<div class="switch" role="group" aria-label="选择对照实验">
+<button type="button" data-mode="draco">能胜过 Draco 吗？</button>
+<button type="button" data-mode="predict">选噪更准吗？</button>
+<button type="button" data-mode="cost">选噪能省字节吗？</button>
+</div>
+<div class="chart">
+<div aria-live="polite"><h3 id="answer">同一字节上限，四件几何误差均高于 Draco</h3><p id="context">对照的是去掉正面图、补齐邻格且不加 L3 校正的 V3 输出。</p></div>
+<div id="legend"></div><div id="plot"></div>
+<noscript>请启用 JavaScript 切换对照实验。上方表格保留了四种方法的主要结论。</noscript>
+<p id="explain"></p>
+</div>
+<p class="caption">每件使用一个生成种子。几何 RMS 是双向表面采样的均方根距离，以原件包围盒对角线的百分比表示，越小越好。B 表示字节。该批实验没有测多视角 LPIPS，无法据此判断视觉偏好。</p>
+</section>
+<section>
+<h2><small>03</small> 从几何精度到整包大小，差在哪里？</h2>
+<div class="lower">
+<div><h3>预测距离更准，码流可能不变</h3>
+<p>假设某点真实距离为 +0.10，预测从 +0.40 改到 +0.11。两次都判断为正。若编码器给正号的概率也相同，写这个符号花的比特就相同。</p>
+<p>目前 L3 把距离大小单独编码。四件合计 <strong>2,006,542 B</strong> 的幅值在两组逐字节相同。DS 只能从内外符号这部分收回索引成本。</p></div>
+<div class="bill"><h3>四件合计 · DS 相对固定随机</h3>
+<dl><div><dt>索引与额外包头</dt><dd>+55,143 B</dd></div><div><dt>内外符号节省</dt><dd>−39,434 B</dd></div><div><dt>整包增加</dt><dd>+15,709 B</dd></div></dl>
+<a href="../#noise">核对逐件账单和原始计数 →</a></div>
+</div>
+<details><summary>复核实验条件与另外两组对照</summary>
+<p>M029 将约 5 万面的粗网格计入包长，再用 V3 预测细节。传统组在预算内选 QEM 减面加 Draco 的 12 位或 14 位量化结果，以较低 RMS 为准。固定随机组也运行同一生成模型，只关闭选噪。</p>
+<p>M030 的 L3 相对整场 8 位残差方案缩小 92.56%，这项收益包含改变校正方式的效果。L3 与同预算 Draco 对比，四件 RMS 仍全部落后。悟空和亚洲龙的 Draco 结果有开边，两组未强制相同拓扑。</p>
+<p>V3 适配版逐件记录分配表，未选码的中间步仍加入共享种子产生的噪声。<a href="https://arxiv.org/html/2611.19192v2#S6">DS 原文 §6</a> 使用共享分配规则，<a href="https://arxiv.org/html/2611.19192v2#A6">附录 F</a> 在固定前缀分析中假设后续步骤为确定性更新。差异的影响尚未单独实测。</p>
+</details>
+<div class="next"><h3>下一步值得验证的问题</h3><p>把粗网格继续减面，再把剩余字节分给噪声索引。在极低码率下，V3 能否先在多视角感知质量上追平 Draco？应同时报告几何误差、开边和完整包长，在新白模上复测。</p></div>
+</section>
+</main>
+<footer class="wrap row"><a href="../">← 返回三维白模综合页</a><a href="../#noise">DS 选噪账单 →</a></footer>
+</body>
+</html>
