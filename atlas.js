@@ -79,7 +79,25 @@ for(const [k,[label]] of Object.entries(m34Data))names[k]=label;
 const m34Panel=wuPanels.length;
 wuPanels.push(['M034 粗网格',m33Keys(['source','m034-rough','m034-random','m034-turbo']),'M034','粗网格保住了轮廓，发束与甲纹明显变钝','两端从粗网格重画正面图。选噪组 RMS 比随机组低 54%，仍高于粗网格直出。请对照完整网格的局部特写判断细节。']);
 wuPanels.push(['M034 与 Draco',m33Keys(['source','m034-rough','m034-draco','m034-turbo']),'M034','相同字节上限下，Draco 的整体 RMS 更低','两级选噪用 128,954 B，减面加 Draco 用 113,914 B。旋转看轮廓，完整网格特写看纹饰。']);
+const m35Data={"wukong/v/wu-m035-a":[["A · 256 随机","条件图 10,642 B"],[26129,0.06870725832843319,0.2355743204750018,8085020,190,0]],"wukong/v/wu-m035-xa":[["Draco · A 预算","减面 · 9 位量化"],[26129,0.07617930373339957,0.24052447136244923,22802,762,0]],"wukong/v/wu-m035-b":[["B · 256 选噪","条件图 10,642 B"],[50286,0.03311641456825672,0.11163559667436451,8230487,191,0]],"wukong/v/wu-m035-xb":[["Draco · B 预算","减面 · 9 位量化"],[50150,0.0500982042127539,0.15512879111133648,51272,976,0]],"wukong/v/wu-m035-c":[["C · 512 选噪","条件图 26,592 B"],[66236,0.03363062131130652,0.10736316430888312,8431247,269,0]],"wukong/v/wu-m035-xc":[["Draco · C 预算","减面 · 9 位量化"],[66033,0.04062335235859244,0.1193963514527389,71046,1074,0]],"wukong/v/wu-m035-e":[["E · 无图随机","占据投影 · 图像 0 B"],[15487,0.07067378521523159,0.2513801338155866,7967744,282,0]],"wukong/v/wu-m035-xe":[["Draco · E 预算","减面 · 8 位量化"],[15461,0.10244150196019026,0.31278336451298505,14776,766,0]],"wukong/v/wu-m035-f":[["F · 无图选噪","占据投影 · 图像 0 B"],[39644,0.03511920017125873,0.12173218741574325,8132895,321,0]],"wukong/v/wu-m035-xf":[["Draco · F 预算","减面 · 9 位量化"],[39574,0.05992485793804718,0.19082513578933533,37176,932,0]],"wukong/v/wu-m035-g":[["G · 前六步","占据投影 · 图像 0 B"],[25840,0.041920806973563894,0.14069145039959274,8132006,468,0]],"wukong/v/wu-m035-xg":[["Draco · G / H 预算","减面 · 8 位量化"],[25765,0.0765527021324813,0.22043862539052075,27592,894,0]],"wukong/v/wu-m035-h":[["H · 后六步","占据投影 · 图像 0 B"],[25840,0.06653939646132831,0.24018450443618147,7974240,206,0]]}, m35Gallery=[{"title":"B 与 Draco","keys":[{"key":"wu-source","title":"原始白模","note":"几何参照"},{"key":"wu-m035-a","title":"A · 256 随机","note":"26,129 B · 0.06871%"},{"key":"wu-m035-b","title":"B · 256 选噪","note":"50,286 B · 0.03312%"},{"key":"wu-m035-xb","title":"Draco · B 预算","note":"50,150 B · 0.05010%"}],"desc":"B 的实际码包为 50,286 B，比该档 Draco 多 136 B。A 为相同条件、不选噪的对照。"},{"title":"A 与 Draco","keys":[{"key":"wu-source","title":"原始白模","note":"几何参照"},{"key":"wu-m035-xa","title":"Draco · A 预算","note":"26,129 B · 0.07618%"},{"key":"wu-m035-a","title":"A · 256 随机","note":"26,129 B · 0.06871%"},{"key":"wu-m035-b","title":"B · 256 选噪","note":"50,286 B · 0.03312%"}],"desc":"Draco 配对的是 A 的 26,129 B。请转到背面查看盔甲和棒身。"},{"title":"C 与 Draco","keys":[{"key":"wu-source","title":"原始白模","note":"几何参照"},{"key":"wu-m035-b","title":"B · 256 选噪","note":"50,286 B · 0.03312%"},{"key":"wu-m035-c","title":"C · 512 选噪","note":"66,236 B · 0.03363%"},{"key":"wu-m035-xc","title":"Draco · C 预算","note":"66,033 B · 0.04062%"}],"desc":"C 多用 15,950 B，整体 RMS 略升、P99 略降。Draco 取 C 的预算。"},{"title":"F 与 Draco","keys":[{"key":"wu-source","title":"原始白模","note":"几何参照"},{"key":"wu-m035-e","title":"E · 无图随机","note":"15,487 B · 0.07067%"},{"key":"wu-m035-f","title":"F · 无图选噪","note":"39,644 B · 0.03512%"},{"key":"wu-m035-xf","title":"Draco · F 预算","note":"39,574 B · 0.05992%"}],"desc":"E 和 F 都从活跃块投影生成条件图，F 多传了选噪索引。Draco 取 F 的预算。"},{"title":"E 与 Draco","keys":[{"key":"wu-source","title":"原始白模","note":"几何参照"},{"key":"wu-m035-xe","title":"Draco · E 预算","note":"15,461 B · 0.10244%"},{"key":"wu-m035-e","title":"E · 无图随机","note":"15,487 B · 0.07067%"},{"key":"wu-m035-a","title":"A · 256 随机","note":"26,129 B · 0.06871%"}],"desc":"E 使用随机噪声，条件图由投影得到。A 另传一张 256 图。Draco 对应 E 的预算。"},{"title":"前后六步","keys":[{"key":"wu-source","title":"原始白模","note":"几何参照"},{"key":"wu-m035-g","title":"G · 前六步","note":"25,840 B · 0.04192%"},{"key":"wu-m035-h","title":"H · 后六步","note":"25,840 B · 0.06654%"},{"key":"wu-m035-xg","title":"Draco · G / H 预算","note":"25,765 B · 0.07655%"}],"desc":"G 选第 1 至 6 步，H 选第 9 至 14 步，其余注噪点使用相同种子的随机噪声。"},{"title":"图像开销","keys":[{"key":"wu-source","title":"原始白模","note":"几何参照"},{"key":"wu-m035-f","title":"F · 无图选噪","note":"39,644 B · 0.03512%"},{"key":"wu-m035-b","title":"B · 256 选噪","note":"50,286 B · 0.03312%"},{"key":"wu-m035-c","title":"C · 512 选噪","note":"66,236 B · 0.03363%"}],"desc":"依次比较占据投影、256 和 512 的条件图，三者的索引均为 24,157 B。"}], m35Panel=wuPanels.length;
+Object.assign(wuData,m35Data);
+for(const [k,[label]] of Object.entries(m35Data))names[k]=label;
+wuPanels.push(...[["B 与 Draco",["wukong/v/wu-source","wukong/v/wu-m035-a","wukong/v/wu-m035-b","wukong/v/wu-m035-xb"],"M035","256 图选噪和相同预算下的 Draco","B 的实际码包为 50,286 B，比该档 Draco 多 136 B。A 为相同条件、不选噪的对照。"],["A 与 Draco",["wukong/v/wu-source","wukong/v/wu-m035-xa","wukong/v/wu-m035-a","wukong/v/wu-m035-b"],"M035","同一张 256 图，增加选噪花费 24,157 B","Draco 配对的是 A 的 26,129 B。请转到背面查看盔甲和棒身。"],["C 与 Draco",["wukong/v/wu-source","wukong/v/wu-m035-b","wukong/v/wu-m035-c","wukong/v/wu-m035-xc"],"M035","条件图从 256 增至 512","C 多用 15,950 B，整体 RMS 略升、P99 略降。Draco 取 C 的预算。"],["F 与 Draco",["wukong/v/wu-source","wukong/v/wu-m035-e","wukong/v/wu-m035-f","wukong/v/wu-m035-xf"],"M035","只传空间占据与选噪信息","E 和 F 都从活跃块投影生成条件图，F 多传了选噪索引。Draco 取 F 的预算。"],["E 与 Draco",["wukong/v/wu-source","wukong/v/wu-m035-xe","wukong/v/wu-m035-e","wukong/v/wu-m035-a"],"M035","只靠表面块坐标能生成什么","E 使用随机噪声，条件图由投影得到。A 另传一张 256 图。Draco 对应 E 的预算。"],["前后六步",["wukong/v/wu-source","wukong/v/wu-m035-g","wukong/v/wu-m035-h","wukong/v/wu-m035-xg"],"M035","同为 25,840 B，比较选噪时机","G 选第 1 至 6 步，H 选第 9 至 14 步，其余注噪点使用相同种子的随机噪声。"],["图像开销",["wukong/v/wu-source","wukong/v/wu-m035-f","wukong/v/wu-m035-b","wukong/v/wu-m035-c"],"M035","固定 14 次选噪，比较条件图","依次比较占据投影、256 和 512 的条件图，三者的索引均为 24,157 B。"]]);
 const wuAngles=[['head','头冠与毛发'],['armor','肩甲'],['180','正面'],['45','斜侧'],['0','背面']];
+function render35(n,a){
+ const group35=m35Gallery[n], view=wuAngles[a][0];
+ tabs('m35sets',m35Gallery.map(x=>x.title),n,i=>render35(i,a));
+ tabs('m35angles',wuAngles.map(x=>x[1]),a,i=>render35(n,i));
+ $('m35go').href='?model=4&group='+(m35Panel+n)+'&wuView='+view+'#deck';
+ $('m35desc').textContent=group35.desc+' 点图可看全尺寸渲染。';
+ Array.from($('m35cards').children).forEach((card,i)=>{
+  const model=group35.keys[i], img=card.querySelector('img');
+  card.querySelector('b').textContent=model.title;
+  card.querySelector('small').textContent=model.note;
+  card.href='wukong/v/'+model.key+'-'+view+'.webp';
+  img.src=card.href;img.alt=model.title+' · '+wuAngles[a][1];
+ });
+}
 function render34(angle){
  const [key,caption]=wuAngles[angle];
  tabs('m34angles',wuAngles.map(x=>x[1]),angle,i=>{
@@ -124,6 +142,7 @@ let yaw=0,pitch=0,zoom=1,pan=[0,0],claw=false,spin=false,solo=-1,epoch=0,stats,f
 let q=new URLSearchParams(location.search),model=+q.get('model')||0,group=q.has('group')?(+q.get('group')||0):(finalGroups[model]??0);
 if(!models[model])model=0;if(q.get('v3')==='1'&&model!==1){group=models[model][2].findIndex(g=>g[2]==='M028');q.delete('v3')}if(!models[model][2][group])group=0;
 claw=model===0&&group===2&&q.get("hand")==="1";
+render35(0,0);
 render34(Math.max(0,wuAngles.findIndex(v=>v[0]===q.get('detail34'))));
 const cells=[],cache=new Map();
 function draw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;for(const c of cells)if(c.ready&&!c.el.hidden)c.device.draw()})}
@@ -172,7 +191,13 @@ async function show(){
  cells.forEach((c,i)=>c.el.classList.toggle('accent',i===(direct?1:3)));
  $('wuJump').href=direct?'./wukong/?a=wu-source&b=wu-m032-raw&view=spin':'#wukong';
  $('wuJump').textContent=direct?'原件与 V3 双栏旋转 ↗':'查看悟空全模细节与数据 ↓';
- if(meshStudy){
+ if(isWu&&group>=m35Panel){
+   $('bench').querySelector('h1').textContent='悟空 · 只生成最后一级';
+   $('bench').querySelector('.intro p').textContent='拖动任一栏同步旋转。切换到完整网格特写，看毛发、肩甲和背部。';
+   $('wuJump').href='#m035';
+   $('wuJump').textContent='对照字节与误差 ↓';
+   render35(group-m35Panel,Math.max(0,wuAngles.findIndex(x=>x[0]===q.get('wuView'))));
+ }else if(meshStudy){
    $('bench').querySelector('h1').textContent='悟空 · 从粗网格到两级选噪';
    $('bench').querySelector('.intro p').textContent='拖动同步旋转看轮廓。毛发、五官和肩甲请看下方的完整网格特写。';
    $('wuJump').href='#m034';
@@ -228,4 +253,7 @@ if(location.hash==='#deck')ready.then(()=>{
 });
 if(location.hash==='#m034')ready.then(()=>{
  if(location.hash==='#m034')requestAnimationFrame(()=>$('m034').scrollIntoView({behavior:'instant',block:'start'}));
+});
+if(location.hash==='#m035')ready.then(()=>{
+ if(location.hash==='#m035')requestAnimationFrame(()=>$('m035').scrollIntoView({behavior:'instant',block:'start'}));
 });
