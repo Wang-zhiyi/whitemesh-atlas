@@ -60,7 +60,12 @@ models.push(['悟空',31082448,wuPanels]);
 const v3Data={"wukong/v/wu-v3-a":[["V3 · Turbo-DDCM","无残差 · 补洞前"],[642519,0.12896286581587293,0.45680021744865473,8292823,2709,0]],"wukong/v/wu-v3-b":[["V3 · DS-DDCM","无残差 · 补洞前"],[642453,0.11274394252129444,0.39709831480103813,8388891,1825,0]],"wukong/v/wu-v3-c":[["V3 · Turbo + 残差","8 位距离场残差 · 补洞前"],[18443992,0.03427192850829089,0.2547749393129411,7701191,153193,0]],"wukong/v/wu-v3-d":[["V3 · DS + 残差","8 位距离场残差 · 补洞前"],[18053668,0.034273021231357066,0.25479658871872707,7701537,153213,0]],"v3/arm-v3-a":[["V3 · Turbo-DDCM","无残差 · 补洞前"],[452645,0.06545247980200372,0.20252757986507863,4766981,759,0]],"v3/arm-v3-b":[["V3 · DS-DDCM","无残差 · 补洞前"],[452624,0.058253063979001096,0.17248118961044492,4717098,720,0]],"v3/arm-v3-c":[["V3 · Turbo + 残差","8 位距离场残差 · 补洞前"],[9354358,0.007282608249052828,0.02508065738448104,4605949,34559,0]],"v3/arm-v3-d":[["V3 · DS + 残差","8 位距离场残差 · 补洞前"],[9228066,0.0072837684593034,0.025076353510519317,4606263,34581,0]],"v3/dragon-v3-a":[["V3 · Turbo-DDCM","无残差 · 补洞前"],[351475,0.13654612997923957,0.4338269161169505,2767224,1314,0]],"v3/dragon-v3-b":[["V3 · DS-DDCM","无残差 · 补洞前"],[351451,0.11953305174500277,0.3840223369512297,2725702,880,0]],"v3/dragon-v3-c":[["V3 · Turbo + 残差","8 位距离场残差 · 补洞前"],[6224968,0.031137511810091258,0.2268881374703086,2582051,41337,0]],"v3/dragon-v3-d":[["V3 · DS + 残差","8 位距离场残差 · 补洞前"],[6056852,0.031139015937056386,0.22688822209990755,2582051,41239,0]],"v3/knot-v3-a":[["V3 · Turbo-DDCM","无残差 · 补洞前"],[546157,0.1027828987835646,0.27890958167980406,5624661,1791,0]],"v3/knot-v3-b":[["V3 · DS-DDCM","无残差 · 补洞前"],[546107,0.08089040175202694,0.2290685130470608,5704054,3250,0]],"v3/knot-v3-c":[["V3 · Turbo + 残差","8 位距离场残差 · 补洞前"],[13042391,0.013205796769466784,0.10055757219831618,5724726,93578,0]],"v3/knot-v3-d":[["V3 · DS + 残差","8 位距离场残差 · 补洞前"],[12455348,0.013206698318212723,0.10055046642633525,5725236,93630,0]]};
 Object.assign(wuData,v3Data);
 for(const [k,[label]] of Object.entries(v3Data))names[k]=label;
-for(const [i,g] of [[4,["V3 两种选码",["wukong/v/wu-v3-a","wukong/v/wu-v3-b","wukong/v/wu-v3-c","wukong/v/wu-v3-d"],"M028","悟空 · 相同索引预算下，Turbo 与 DS 的 RMS 分别为 0.128963% 和 0.112744%","加入 8 位残差后分别为 0.034272% 和 0.034273%。四栏均显示自动补洞前的结果。整包包含粗网格和正面图。"]],[0,["V3 两种选码",["v3/arm-v3-a","v3/arm-v3-b","v3/arm-v3-c","v3/arm-v3-d"],"M028","犰狳 · 相同索引预算下，Turbo 与 DS 的 RMS 分别为 0.065452% 和 0.058253%","加入 8 位残差后分别为 0.007283% 和 0.007284%。四栏均显示自动补洞前的结果。整包包含粗网格和正面图。"]],[2,["V3 两种选码",["v3/dragon-v3-a","v3/dragon-v3-b","v3/dragon-v3-c","v3/dragon-v3-d"],"M028","亚洲龙主壳 · 相同索引预算下，Turbo 与 DS 的 RMS 分别为 0.136546% 和 0.119533%","加入 8 位残差后分别为 0.031138% 和 0.031139%。四栏均显示自动补洞前的结果。整包包含粗网格和正面图。"]],[3,["V3 两种选码",["v3/knot-v3-a","v3/knot-v3-b","v3/knot-v3-c","v3/knot-v3-d"],"M028","浮雕三叶结 · 相同索引预算下，Turbo 与 DS 的 RMS 分别为 0.102783% 和 0.080890%","加入 8 位残差后分别为 0.013206% 和 0.013207%。四栏均显示自动补洞前的结果。整包包含粗网格和正面图。"]]])models[i][2].push(g);
+for(const [i,g] of [[4,["V3 两种选码",["wukong/v/wu-v3-a","wukong/v/wu-v3-b","wukong/v/wu-v3-c","wukong/v/wu-v3-d"],"M028","悟空 · 相同索引预算下，Turbo 与 DS 的 RMS 分别为 0.128963% 和 0.112744%","加入 8 位残差后分别为 0.034272% 和 0.034273%。四栏均显示自动补洞前的结果。整包包含粗网格和条件图。"]],[0,["V3 两种选码",["v3/arm-v3-a","v3/arm-v3-b","v3/arm-v3-c","v3/arm-v3-d"],"M028","犰狳 · 相同索引预算下，Turbo 与 DS 的 RMS 分别为 0.065452% 和 0.058253%","加入 8 位残差后分别为 0.007283% 和 0.007284%。四栏均显示自动补洞前的结果。整包包含粗网格和条件图。"]],[2,["V3 两种选码",["v3/dragon-v3-a","v3/dragon-v3-b","v3/dragon-v3-c","v3/dragon-v3-d"],"M028","亚洲龙主壳 · 相同索引预算下，Turbo 与 DS 的 RMS 分别为 0.136546% 和 0.119533%","加入 8 位残差后分别为 0.031138% 和 0.031139%。四栏均显示自动补洞前的结果。整包包含粗网格和条件图。"]],[3,["V3 两种选码",["v3/knot-v3-a","v3/knot-v3-b","v3/knot-v3-c","v3/knot-v3-d"],"M028","浮雕三叶结 · 相同索引预算下，Turbo 与 DS 的 RMS 分别为 0.102783% 和 0.080890%","加入 8 位残差后分别为 0.013206% 和 0.013207%。四栏均显示自动补洞前的结果。整包包含粗网格和条件图。"]]])models[i][2].push(g);
+const m32Data={"wukong/v/wu-m032-raw":[["V3 + Turbo-DDCM","共享正面图 · 无残差"],[14616,7.020886821620127,30.94431741534324,6017413,1363,0]],"wukong/v/wu-m032-draco":[["Draco · 共享图预算","上限 14,616 B"],[13097,0.16538615295905046,0.5143069737976408,4972,450,0]],"wukong/v/wu-m032-full":[["Draco · 含图预算","上限 535,633 B"],[400141,0.013496910985905513,0.04760367678621729,241298,1164,0]]};
+Object.assign(wuData,m32Data);
+for(const [k,[label]] of Object.entries(m32Data))names[k]=label;
+const m32Panel=wuPanels.length;
+wuPanels.push(['不传粗网格',['wukong/v/wu-source',...Object.keys(m32Data)],'M032','正面五官清晰，背面几何仍有偏差','V3 共享正面图时传 14,616 B，连图共 535,633 B。两栏 Draco 分别按这两个上限编码。转到背面看棍子、手臂和底座。']);
 const wuAngles=[['head','头冠与毛发'],['armor','肩甲'],['180','正面'],['45','斜侧'],['0','背面']];
 function renderWu(panel,angle){
  const [label,keys]=wuPanels[panel], [key,view]=wuAngles[angle];
@@ -74,9 +79,11 @@ function renderWu(panel,angle){
    e.preventDefault();openGroup(wuIndex,panel);location.hash='bench';$('bench').scrollIntoView()
  };
  $('wuPair').href='./wukong/?a='+keys[2].split('/').pop()+'&b='+keys[3].split('/').pop()+'&view='+key;
+ if(panel===m32Panel)$('wuPair').href='./wukong/?a=wu-source&b=wu-m032-raw&view='+key;
+ $('wuPair').textContent=panel===m32Panel?'原件与 V3 同步放大 ↗':'后两栏同步放大 ↗';
  $('wuGallery').innerHTML=keys.map(k=>{
     const src='./'+k+'-'+key+'.webp', name=names[k][0], [bytes,rms]=wuData[k][1];
-    return '<a href="'+src+'" target="_blank" rel="noopener"><b>'+name+'</b><img loading="lazy" alt="'+name+' · '+view+'" width="1024" height="1024" src="'+src+'"><span>'+(bytes?fmt(bytes)+' B':'参考网格')+' · RMS '+pct(rms)+'</span></a>'
+    return '<a href="'+src+'" target="_blank" rel="noopener"><b>'+name+'</b><img loading="lazy" alt="'+name+' · '+view+'" width="1024" height="1024" src="'+src+'"><span>'+(k==='wukong/v/wu-m032-raw'?'共享图 14,616 B':bytes?fmt(bytes)+' B':'参考网格')+' · RMS '+pct(rms)+'</span></a>'
  }).join('');
  $('wuFinding').textContent=wuPanels[panel][3]+'。'+wuPanels[panel][4];
 }
@@ -90,7 +97,7 @@ function syncUrl(){
 }
 let yaw=0,pitch=0,zoom=1,pan=[0,0],claw=false,spin=false,solo=-1,epoch=0,stats,frame=0;
 let q=new URLSearchParams(location.search),model=+q.get('model')||0,group=q.has('group')?(+q.get('group')||0):(finalGroups[model]??0);
-if(!models[model])model=0;if(q.get('v3')==='1'&&model!==1){group=models[model][2].length-1;q.delete('v3')}if(!models[model][2][group])group=0;
+if(!models[model])model=0;if(q.get('v3')==='1'&&model!==1){group=models[model][2].findIndex(g=>g[2]==='M028');q.delete('v3')}if(!models[model][2][group])group=0;
 claw=model===0&&group===2&&q.get("hand")==="1";
 const cells=[],cache=new Map();
 function draw(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;for(const c of cells)if(c.ready&&!c.el.hidden)c.device.draw()})}
@@ -125,6 +132,10 @@ async function show(){
  const isWu=model===wuIndex;
  if(isWu||!$('wuGallery').innerHTML)renderWu(isWu?group:0,Math.max(0,wuAngles.findIndex(x=>x[0]===q.get('wuView'))));
  $('wuJump').hidden=!isWu;
+ const direct=isWu&&group===m32Panel;
+ cells.forEach((c,i)=>c.el.classList.toggle('accent',i===(direct?1:3)));
+ $('wuJump').href=direct?'./wukong/?a=wu-source&b=wu-m032-raw&view=spin':'#wukong';
+ $('wuJump').textContent=direct?'原件与 V3 双栏旋转 ↗':'查看悟空全模细节与数据 ↓';
  tabs('models',models.map(m=>m[0]),model,i=>openGroup(i,vaeMode?(family[i]??0):(i===0?2:0)));
  renderVae(vaeGroups[model]!=null?model:0,family||finalGroups);
  const primary=[finalGroups[model],fieldGroups[model],vaeGroups[model]].filter(i=>i!==undefined);
@@ -144,7 +155,9 @@ async function show(){
  f('h3').textContent=names[k][0];f('small').textContent=names[k][1];c.canvas.setAttribute('aria-label',names[k].join(' ')+'，用方向键旋转');
  const values=[b?fmt(b)+' B':'—',b?(model===2?'≈ ':'')+(size/b).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'×':'—',pct(a),pct(v),fmt(n),fmt(e),fmt(h)];
  if(isWu||v3Data[k]){
-   f('.stats').innerHTML=['实际码流','压缩比','原件 RMS','双向 P99','全模面数','边界边','非流形边'].map((label,j)=>'<div class="row"><span>'+label+'</span><b>'+values[j]+'</b></div>').join('');
+   const shared=k==='wukong/v/wu-m032-raw';
+   if(shared)values[1]='535,633 B';
+   f('.stats').innerHTML=[shared?'已有图':'实际码流',shared?'含图共':'压缩比','原件 RMS','双向 P99','全模面数','边界边','非流形边'].map((label,j)=>'<div class="row"><span>'+label+'</span><b>'+values[j]+'</b></div>').join('');
  }else if(vaeMode){
    const row=VAE_REPORT.rows[k];
    const data=[pct(row.rms),pct(row.p99),fmt(row.faces),fmt(row.boundary),fmt(row.nonmanifold),row.shells==null?'—':fmt(row.shells),fmt(row.zero)];
