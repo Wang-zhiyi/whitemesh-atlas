@@ -1,0 +1,22 @@
+.stage{aspect-ratio:1.02}
+.cap{display:block;padding:10px 13px;min-height:0}
+.cap select{color:var(--ink);font-size:16px;font-weight:700;width:100%;background:#fff;padding:4px 0;border-color:transparent}
+.cap select:hover{border-color:var(--line);color:var(--blue)}
+.cap small{padding-left:4px;font-variant-numeric:tabular-nums}
+#deck .stats{font-size:13px}
+#deck .stat:first-child{font-size:15px}
+#deck .stat:first-child b{color:#1559aa}
+.controls{gap:10px}
+#poses button{border-radius:20px}
+#scores tr,#noise tr{cursor:pointer}
+#results h2,#method h2{line-height:1.45}
+#method p{margin:10px 0}
+#deck img{display:block}
+@media(max-width:680px){
+ .cap{padding:6px}.cap select{font-size:13px}.cap small{font-size:11px}
+ #deck .stats,#deck .stat:first-child{font-size:11px}
+ .controls .tabs,.tools .tabs{width:100%}.controls .tabs button,.tools .tabs button{flex:auto}
+ .spinTools{width:100%}.spinTools button,.spinTools select{flex:auto;padding:6px}
+ #deck .stat:nth-child(4),#deck .stat:nth-child(5){display:none}
+ .intro h1{font-size:21px}
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>悟空 · 单图、DDCM 与四视角 | Mesh Atlas</title>
+<meta name="description" content="同步旋转悟空原件、单图生成、DDCM 选噪与四视角重建。逐级查看初模、512 和 1024 网格。">
+<link rel="icon" href="../atlas.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../m037/compare.css"><link rel="stylesheet" href="compare.css">
+<script defer src="../renderer.js"></script><script defer src="data.js"></script><script defer src="compare.js"></script>
+</head><body>
+<header><div class="wrap top"><a class="logo" href="../"><img src="../atlas.svg" width="29" height="29" alt="">Mesh Atlas</a>
+<nav><a href="../wukong/">悟空专题</a><a href="#bench">旋转对比</a><a href="#results">阶段误差</a></nav>
+<button id="copy">复制对比链接</button></div></header>
+<main class="wrap">
+<section class="intro"><div class="kicker">M039　 /　 悟空　 /　 DIRECT3D-V3</div>
+<h1>一张正面图能还原悟空的背甲吗？</h1>
+<p>拖动任一白模，看看金箍棒落在哪里。四图组的外形更接近原件，脸和背甲却出现了大片平面。</p></section>
+<section id="bench">
+<div class="controls"><div class="tabs" id="variants" role="group" aria-label="对比方案"></div>
+<div class="tabs" id="views" role="group" aria-label="查看模式"></div></div>
+<div class="tools"><div class="tabs" id="poses" role="group" aria-label="旋转到指定角度"></div>
+<div class="spinTools">
+<select id="shade" aria-label="着色"><option>平滑着色</option><option>逐面着色</option><option>法线</option><option>线框</option></select>
+<button id="spin" aria-pressed="false">自动旋转</button><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="reset">复位</button></div></div>
+<div id="deck" class="all"></div>
+<p class="hint" id="hint"></p>
+<div class="fact"><strong id="verdict"></strong><div id="cost"></div></div>
+</section>
+<section id="results">
+<div class="kicker">01　 /　 固定视角与目标</div>
+<h2>外形差异在初模阶段就已出现</h2>
+<p>选一行回到上方，同步比较原件、初始网格和 V3 的两级输出。四图组先用四张图的轮廓交集建立初模，V3 仍只接收正面图像特征。三组均未传入原件三维占据或选噪索引。</p>
+<div class="tablewrap"><table><thead><tr><th>输入方案</th><th>PNG 合计</th><th>初模 RMS</th><th>512 RMS</th><th>1024 RMS</th><th>1024 P99</th></tr></thead><tbody id="scores"></tbody></table></div>
+<div class="steps"><div><b>单张正面图</b>VecShape 从正面白模图生成初模，之后由 V3 逐级细化。转到背面可见棍身和底座偏离原件。</div>
+<div><b>正侧背四图</b>相对正面取 0°、90°、180°、270°。在本次正交相机下，正背轮廓完全镜像，左右也一样。</div>
+<div><b>含斜视角四图</b>取 0°、45°、90°、135°。额外的轮廓方向更能约束外形，凹陷和甲片纹理仍然难以恢复。</div></div>
+</section>
+<section id="method">
+<div class="kicker">02　 /　 M033 × M039</div>
+<h2>选噪改变了多少？</h2>
+<p>单图原生生成的 RMS 为 7.0329%。M033 采用不同的采样流程，因此评估选噪本身时，优先比较 M033 内部的随机对照、仅初始选噪与全阶段选噪。</p>
+<div class="tablewrap"><table><thead><tr><th>单图实验</th><th>选噪索引</th><th>总输入</th><th>RMS</th><th>P99</th><th>边界边</th></tr></thead><tbody id="noise"></tbody></table></div>
+<p>全阶段选噪比同流程随机对照的 RMS 低 11.15%。仅初始选噪比全阶段少用 17,763 B，误差也略低。这是悟空单个种子的结果。</p>
+<p>RMS 和 P99 为双向表面误差占原件包围盒对角线的百分比，越低越好。边界边按网格索引计数，不能直接换算为破洞数。末级按补洞前完整网格测量。M039 统计实际 PNG 总字节，相机和流程预先约定。M033 还包含索引和 19 B 包头。四图组改变了初模和输入预算，不能据此判断同码率胜负。</p>
+</section>
+</main><footer class="wrap links"><a href="../">综合页</a><a href="../wukong/">悟空专题</a><a href="../m037/">M037 选噪时机</a><a href="metrics.csv" download>下载阶段指标 CSV</a></footer>
+</body></html>

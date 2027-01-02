@@ -51,6 +51,7 @@ article{min-width:0}figure img{object-fit:contain}.table{overscroll-behavior-x:c
 <div class="bar"><nav id="tabs"></nav><nav><select hidden id="shade"><option>柔光</option><option>面片</option><option>法线</option><option>线框</option></select><button id="minus">−</button><button id="plus">＋</button><button id="reset">复位</button><button id="swap">左右互换</button></nav></div>
 <div class="pair" id="pair"></div>
 <div class="note" id="hint"></div>
+<section class="m28block" id="m039"><h2>M039　单图和四视角能还原多少细节？</h2><p><a href="../m039/">同步旋转原件、单图、DDCM 与四图 ↗</a>　<a href="../m039/?case=views&amp;pose=back#bench">从背面看两种四图布局 ↗</a>　<a href="../m039/?case=spread#bench">逐级检查四图初模与 V3 ↗</a></p></section>
 <section class="m28block" id="m037"><h2>M037　悟空的优势从哪一步开始？</h2><p>悟空减面后、量化前的几何误差已高于 V3。<a href="../m037/?model=wu&amp;case=split#bench">分阶段旋转对比 ↗</a>　<a href="../m037/?model=wu&amp;case=noise#bench">查看选噪时机 ↗</a></p></section>
 <section class="m28block" id="m036"><h2>M036　同样的方案换三件白模</h2><p>三件白模、九组对照，减面 + Draco 的表面 RMS 均更低。G 的差距最小。切换 B、F、G 查看各自的同预算对照。 <a href="../m036/">打开跨模型旋转对照 ↗</a></p></section>
 <section id="m035" class="m28block"><h2>M035　最后一级，图片值得传吗？</h2><p>从悟空原件直接提取 69,139 个表面块，跳过 VecShape 和 512 级，仅生成 1024 级。B 组传 50,286 B，表面 RMS 为 0.03312%，比本次同预算最佳 Draco 低 33.9%。F 不传图，39,644 B 的 RMS 为 0.03512%。</p>
