@@ -5,7 +5,7 @@
 <link rel="icon" href="../atlas.svg" type="image/svg+xml"><link rel="stylesheet" href="compare.css">
 <script defer src="../renderer.js"></script><script defer src="measurements.js"></script><script defer src="compare.js"></script>
 </head><body>
-<header><div class="wrap top"><a class="logo" href="../"><img src="../atlas.svg" width="29" height="29" alt="">Mesh Atlas</a><nav><a href="#bench">旋转对比</a><a href="#results">逐件结果</a><a href="#method">实验方法</a></nav><button id="copy">复制链接</button></div></header>
+<header><div class="wrap top"><a class="logo" href="../"><img src="../atlas.svg" width="29" height="29" alt="">Mesh Atlas</a><nav><a href="#bench">旋转对比</a><a href="#results">逐件结果</a><a href="#diagnosis">差异分析</a><a href="#method">实验方法</a></nav><button id="copy">复制链接</button></div></header>
 <main class="wrap">
 <section class="intro"><div class="kicker">M036　 /　 跨模型验证　 /　 1024³</div>
 <h1>换三件白模，选噪还能赢吗？</h1>
@@ -24,7 +24,13 @@
 <p>点行切换上方视图。RMS 和 P99 越低越好，法线相似度越高越好。蓝色标出 RMS 更低的一方。悟空列在表尾，来自上一轮实验。</p>
 <div class="tablewrap"><table><thead><tr><th>白模 · 方案</th><th>V3 字节</th><th>Draco 字节</th><th>V3 RMS</th><th>Draco RMS</th><th>误差较低</th><th>V3 P99</th><th>Draco P99</th><th>量化位</th></tr></thead><tbody id="scores"></tbody></table></div>
 <p class="links"><a href="results.csv" download>下载 9 组实测数据 ↓</a><a href="draco.csv" download>下载 54 组 Draco 数据 ↓</a><a href="../?model=4&amp;group=10#m035">查看悟空原始实验 ↗</a></p></section>
-<section id="method"><div class="kicker">02　 /　 实验方法</div>
+<section id="diagnosis"><div class="kicker">02　 /　 四件白模的差异</div>
+<h2>为什么悟空能赢，另外三件却没赢？</h2>
+<p>用 G 重建悟空和三叶结，RMS 分别是 0.04192% 和 0.04214%，几乎相同。两件各自预算内的减面 + Draco 却相差近一倍，分别是 0.07655% 和 0.03838%。每件按自身包长配对，跨模型的预算并不相同。</p>
+<div class="steps"><div><b>关闭选噪仍有优势</b>悟空 E 只传占据和包头，15,487 B 的 RMS 为 0.07067%，已比该档 Draco 低 31.0%。</div><div><b>前六次选噪有价值</b>悟空 G 比 E 多用 10,353 B，误差下降 40.7%。同样传六次索引，选前六次比选后六次误差低 37.0%。</div><div><b>后八次收益变小</b>四件 F 和 G 前六次索引逐位一致。继续传八次，V3 误差下降 16.2%–22.6%，同期 Draco 下降 21.7%–32.8%。</div></div>
+<p>沿三轴扫描 128³ 占据网格，统计非空网格线中穿过至少三段分离占据的比例。悟空为 34.4%，其余为 19.5%–22.2%。悟空原件还含 379 条非流形边。两点提示减面可能更难，但无法单凭它们认定误差成因。每件仅用一套生成种子。</p>
+<p class="links"><a href="diagnosis.csv">下载四件诊断数据 ↓</a><a href="?model=wu&amp;case=g#bench">看悟空 G ↗</a><a href="?model=knot&amp;case=g#bench">看三叶结 G ↗</a></p></section>
+<section id="method"><div class="kicker">03　 /　 实验方法</div>
 <h2>哪些信息进了压缩包？</h2>
 <p>三组都从原件提取 8³ 体素块的占据坐标，无损压缩后计费。只运行 Direct3D-V3 1024 级，跳过 VecShape 和 512 级，不传几何残差。每包均包含 33 字节包头和坐标变换，模型权重和采样协议预共享。</p>
 <div class="steps"><div><b>B　传图 · 14 次选噪</b>另传 256 像素 WebP 条件图，质量 80。按原件距离场选择 14 次注噪的索引与符号。</div><div><b>F　投影 · 14 次选噪</b>从占据坐标投影出深度并着色，两端各自生成条件图。只传占据、包头和选噪信息。</div><div><b>G　投影 · 前 6 次选噪</b>沿用 F 的条件图。只传前 6 次的选噪信息，此后的噪声按约定种子产生。</div></div>
