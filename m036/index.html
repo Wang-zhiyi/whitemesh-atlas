@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>换三件白模，选噪还能赢吗？ · Mesh Atlas</title>
+<link rel="icon" href="../atlas.svg" type="image/svg+xml"><link rel="stylesheet" href="compare.css">
+<script defer src="../renderer.js"></script><script defer src="measurements.js"></script><script defer src="compare.js"></script>
+</head><body>
+<header><div class="wrap top"><a class="logo" href="../"><img src="../atlas.svg" width="29" height="29" alt="">Mesh Atlas</a><nav><a href="#bench">旋转对比</a><a href="#results">逐件结果</a><a href="#method">实验方法</a></nav><button id="copy">复制链接</button></div></header>
+<main class="wrap">
+<section class="intro"><div class="kicker">M036　 /　 跨模型验证　 /　 1024³</div>
+<h1>换三件白模，选噪还能赢吗？</h1>
+<p id="lead">用原件的表面块位置直接驱动最后一级生成，逐个预算匹配 Draco。</p></section>
+<section id="bench">
+<div class="controls"><div id="models" class="tabs" role="group" aria-label="选择模型"></div><div id="variants" class="tabs" role="group" aria-label="比较方案"></div></div>
+<div class="tools"><div id="views" class="tabs" role="group" aria-label="切换旋转和完整渲染"></div>
+<div class="spinTools"><select id="shade" aria-label="着色方式"><option>平滑着色</option><option>逐面着色</option><option>法线</option><option>线框</option></select><button id="spin" aria-pressed="false">自动旋转</button><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="reset">复位</button></div></div>
+<div id="deck"></div><p class="hint" id="hint"></p>
+<div class="fact"><strong id="verdict"></strong><div id="cost"></div></div>
+</section>
+<section id="results"><div class="kicker">01　 /　 字节预算与几何误差</div>
+<h2>每一行都使用独立匹配的 Draco</h2>
+<p id="finding" hidden>在三件新白模上，减面 + Draco 的 RMS 和 P99 在全部九组中都更低。G 的包最小，与同预算 Draco 的差距也最小，犰狳、亚洲龙、浮雕三叶结的 RMS 分别高 16.1%、5.6%、9.8%。同一白模看绝对误差，三种 V3 方案中仍是 B 最低。</p>
+<p id="normals" hidden>犰狳和浮雕三叶结的六组 V3 法线相似度更高，表面朝向更接近原件，但表面位置偏差更大。九组 V3 的边界边都更多。悟空上观察到的 RMS 优势没有在这三件白模上复现。</p>
+<p>点行切换上方视图。RMS 和 P99 越低越好，法线相似度越高越好。蓝色标出 RMS 更低的一方。悟空列在表尾，来自上一轮实验。</p>
+<div class="tablewrap"><table><thead><tr><th>白模 · 方案</th><th>V3 字节</th><th>Draco 字节</th><th>V3 RMS</th><th>Draco RMS</th><th>误差较低</th><th>V3 P99</th><th>Draco P99</th><th>量化位</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="links"><a href="results.csv" download>下载 9 组实测数据 ↓</a><a href="draco.csv" download>下载 54 组 Draco 数据 ↓</a><a href="../?model=4&amp;group=10#m035">查看悟空原始实验 ↗</a></p></section>
+<section id="method"><div class="kicker">02　 /　 实验方法</div>
+<h2>哪些信息进了压缩包？</h2>
+<p>三组都从原件提取 8³ 体素块的占据坐标，无损压缩后计费。只运行 Direct3D-V3 1024 级，跳过 VecShape 和 512 级，不传几何残差。每包均包含 33 字节包头和坐标变换，模型权重和采样协议预共享。</p>
+<div class="steps"><div><b>B　传图 · 14 次选噪</b>另传 256 像素 WebP 条件图，质量 80。按原件距离场选择 14 次注噪的索引与符号。</div><div><b>F　投影 · 14 次选噪</b>从占据坐标投影出深度并着色，两端各自生成条件图。只传占据、包头和选噪信息。</div><div><b>G　投影 · 前 6 次选噪</b>沿用 F 的条件图。只传前 6 次的选噪信息，此后的噪声按约定种子产生。</div></div>
+<p>每档使用 QEM 减面和 Draco 压缩，扫描 8、9、10、11、12、14 位位置量化。只在 V3 实包字节上限内选取本次扫描中 RMS 最低的解码网格。各模型的输入方向固定，亚洲龙只测以往使用的最大主壳。</p>
+<p>在未补洞的完整网格上测量。双向各采 10 万点到对侧三角面的距离，以原件包围盒对角线归一化，三轮取中位数。P99 取两向较大者，法线相似度取绝对余弦。边界边可提示表面开口，不能直接换算成破洞数量。每组使用一套生成种子，三轮测量只反映采样波动。</p>
+</section></main>
+<footer class="wrap">M036　·　WhiteMesh3D　·　2027-01-02　 <a href="../">返回综合页 ↑</a></footer></body></html>
