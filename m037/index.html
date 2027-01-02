@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>悟空的优势从哪一步开始？ · Mesh Atlas</title>
+<link rel="icon" href="../atlas.svg" type="image/svg+xml"><link rel="stylesheet" href="compare.css">
+<script defer src="../renderer.js"></script><script defer src="measurements.js"></script><script defer src="compare.js"></script>
+</head><body>
+<header><div class="wrap top"><a class="logo" href="../"><img src="../atlas.svg" width="29" height="29" alt="">Mesh Atlas</a><nav><a href="#bench">旋转对比</a><a href="#results">减面与量化</a><a href="#method">选噪对照</a></nav><button id="copy">复制链接</button></div></header>
+<main class="wrap">
+<section class="intro"><div class="kicker">M037　 /　 误差拆解　 /　 四件白模</div>
+<h1>悟空的优势从哪一步开始？</h1>
+<p id="lead">四件、十六档预算。传统网格刚减完面，谁的表面误差更低就已确定。再看同样大小的码包，改变选噪时机能带来多少改善。</p></section>
+<section id="bench">
+<div class="controls"><div id="models" class="tabs" role="group" aria-label="选择模型"></div><div id="variants" class="tabs" role="group" aria-label="比较方案"></div></div>
+<div class="tools"><div id="views" class="tabs" role="group" aria-label="切换旋转和完整渲染"></div>
+<div class="spinTools"><select id="shade" aria-label="着色方式"><option>平滑着色</option><option>逐面着色</option><option>法线</option><option>线框</option></select><button id="spin" aria-pressed="false">自动旋转</button><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="reset">复位</button></div></div>
+<div id="deck"></div><p class="hint" id="hint"></p>
+<div class="fact"><strong id="verdict"></strong><div id="cost"></div></div>
+</section>
+<section id="results" class="read"><div class="kicker">01　 /　 传统压缩</div>
+<h2>悟空在减面这一步就拉开了差距</h2>
+<p>先看 G 的预算。悟空从约 173 万面减到 27,592 面，未量化的 RMS 已经达到 0.06342%，高于 G 的 0.04192%。另外三件刚减完面的误差都低于 G，经过 Draco 编解码后仍然更低。换到 E、F、B 三档，四件各自的胜负也都没有翻转。</p>
+<div class="tablewrap"><table><thead><tr><th>白模</th><th>G 上限 B</th><th>Draco B</th><th>位数</th><th>原件 ↔ 减面</th><th>减面 ↔ 解码</th><th>原件 ↔ 解码</th><th>原件 ↔ G</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p>点模型名切换旋转对照。蓝字标出 G 与最终 Draco 中误差较低的一方。中间列单独测量化及编解码前后的表面距离。三列使用同一个原件包围盒对角线归一化，最近点可能发生变化，不能直接相加或相减。</p>
+<p>“只减面”保留浮点坐标，未产生可发送的压缩包。它只用于定位误差。各档都按原来的面数目标、量化位数重新编码，16 个码包均与对应的 Draco 实包逐字节相同。该结论只覆盖本次 QEM 减面器和已扫描的设置。</p>
+<p>我们还独立量化减面网格的顶点，按量化格坐标比对全部三角形，16 档均与解码结果一致。悟空 G 档解码后多了 760 个顶点索引，边界边从 0 变为 894。坐标相同的顶点可以有不同索引，这个数不能直接解释为几何上出现了 894 个洞。</p>
+</section>
+<section id="method" class="read"><div class="kicker">02　 /　 生成压缩</div>
+<h2>同样的字节，前六次选噪更有效</h2>
+<div class="steps"><div><b>E　不传噪声索引</b>仅传表面块占据和 33 B 包头。解码器从占据投影生成条件图，按共享种子采样。</div><div><b>G / H　等长比较</b>G 选择第 1–6 次注噪，H 选择第 9–14 次。其他步骤沿用固定随机噪声。两包大小相同，可直接比较时间位置。</div><div><b>F　十四次全部选噪</b>与 G 共用前六次的索引，继续传八次。绝对误差更低，额外字节的收益却不及同档传统方法。</div></div>
+<div class="tablewrap"><table><thead><tr><th>白模</th><th>随机 E</th><th>E 档 Draco</th><th>前六次 G</th><th>后六次 H</th><th>十四次 F</th><th>G 相比 H 降幅</th></tr></thead><tbody id="effects"></tbody></table></div>
+<p>四件中，只有悟空在 E 档就胜过 Draco。使用前六次选噪后，犰狳和亚洲龙从落后 29.4%、24.1% 缩小到落后 16.1%、5.6%。三叶结的差距从 8.3% 增至 9.8%。这些数字比较的是每档对手，不能把 E 和 G 当作同码率。</p>
+<p>G 比等长 H 的 RMS 低 26.3%–37.0%，四件的 P99 也更低。但 G 的边界边都更多。边界边按网格索引统计，只能提示连通性变化，不能直接读作破洞数量。请切换“正面”“斜侧”“背面”核对完整网格渲染。</p>
+</section>
+<section class="read"><div class="kicker">03　 /　 如何解读</div>
+<h2>方法能改善几何，能否赢还取决于基线</h2>
+<p>悟空的多层表面和非流形结构可能增加减面难度。实验定位了差距出现的阶段，还不能确定是哪类几何导致它，也没有测试其他减面器。四件各用一个生成种子，三次几何采样只检验测量波动。</p>
+<p>复用 M035 的悟空与 M036 的另外三件，亚洲龙取最大主壳。Direct3D-V3 只使用 1024 级，E/G/H/F 均不传图片和残差。每一档对照取在预算内、六种位置量化位数中 RMS 最低的 Draco。表中均为未补洞完整网格的双向表面 RMS，按面积每向抽取十万点到对面三角形求距离，三轮取中位数。数值越低越好。</p>
+<p class="links"><a download href="split.csv">16 档误差拆解 ↓</a><a download href="noise.csv">16 组噪声对照 ↓</a><a download href="sweep.csv">新增 18 组 Draco ↓</a><a href="../m036/#diagnosis">查看上一轮差异诊断 ↗</a></p>
+</section></main><footer class="wrap">M037　·　WhiteMesh3D　·　2027-01-02　　 <a href="../">返回综合页 ↑</a></footer></body></html>
